@@ -57,18 +57,56 @@
     } catch (e) { /* ignore */ }
   }
 
-  function speak(text) {
-    if (!('speechSynthesis' in global) || !Store.settings().voice) return;
+  function pickZhVoice() {
     try {
-      global.speechSynthesis.cancel();
-      var u = new global.SpeechSynthesisUtterance(text);
+      var vs = global.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/zh|Chinese|中文/i.test(vs[i].lang || '') || /Chinese|中文|普通话/i.test(vs[i].name || '')) return vs[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function speak(text, force) {
+    if (!('speechSynthesis' in global)) return false;
+    if (!force && !Store.settings().voice) return false;
+    try {
+      var syn = global.speechSynthesis;
+      syn.cancel();
+      var u = new global.SpeechSynthesisUtterance(String(text || ''));
       u.lang = 'zh-CN';
       u.rate = 1;
       u.pitch = 1;
       u.volume = 1;
-      global.speechSynthesis.speak(u);
-    } catch (e) { /* ignore */ }
+      var v = pickZhVoice();
+      if (v) u.voice = v;
+      if (syn.resume) syn.resume();
+      setTimeout(function () { try { syn.speak(u); } catch (e) {} }, 60);
+      return true;
+    } catch (e) { return false; }
   }
+
+  var audioUnlocked = false;
+  function unlock() {
+    try {
+      var ctx = ensureAudio();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+    try {
+      if ('speechSynthesis' in global) {
+        if (global.speechSynthesis.resume) global.speechSynthesis.resume();
+        if (!audioUnlocked) {
+          audioUnlocked = true;
+          var u = new global.SpeechSynthesisUtterance(' ');
+          u.volume = 0.01;
+          global.speechSynthesis.speak(u);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function speakText(text) { return speak(text, true); }
+  function testVoice() { return speak('同学你好，这是课前语音播报测试。', true); }
 
   function notify(title, body) {
     if (!Store.settings().notify) return;
@@ -135,6 +173,7 @@
     if (settings.vibrate && global.navigator && typeof global.navigator.vibrate === 'function') {
       try { global.navigator.vibrate([220, 120, 220, 120, 400]); } catch (e) {}
     }
+    unlock();
     if (settings.voice) setTimeout(function () { speak(text); }, demo ? 300 : 1200);
     if (demo) notify('课前提醒', text);
     Store.bump('alarmCount', 1);
@@ -224,6 +263,9 @@
     clearSnooze: clearSnooze,
     previewRing: previewRing,
     stopVoice: stopVoice,
+    unlock: unlock,
+    speakText: speakText,
+    testVoice: testVoice,
     requestNotify: requestNotify,
     setOnAlarm: setOnAlarm,
     check: check,
