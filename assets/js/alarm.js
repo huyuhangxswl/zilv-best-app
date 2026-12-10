@@ -57,9 +57,29 @@
     } catch (e) { /* ignore */ }
   }
 
-  function pickZhVoice() {
+  var VOICE_STYLES = {
+    native: { name: '原生AI播报音', desc: '系统默认中文语音', pitch: 1, rate: 1, sample: '同学你好，这是原生AI播报音。' },
+    male: { name: '男生音', desc: '低沉稳重', pitch: 0.55, rate: 0.95, prefer: /male|男|Yunxi|Yunjian|Kangkang|Liang|Yunyang/i, sample: '同学你好，这是男生音播报。' },
+    female: { name: '女生音', desc: '清晰自然', pitch: 1.1, rate: 1, prefer: /female|女|Xiaoxiao|Xiaoyi|Huihui|Yaoyao|Tingting|Meijia/i, sample: '同学你好，这是女生音播报。' },
+    funny: { name: '搞怪音', desc: '夸张活泼', pitch: 1.75, rate: 1.3, sample: '嘿嘿同学你好呀，这是搞怪音播报！' },
+    gentle: { name: '温柔音', desc: '轻声细语', pitch: 1.15, rate: 0.82, sample: '同学你好，这是温柔音播报，慢慢来。' },
+    queen: { name: '御姐音', desc: '成熟有气场', pitch: 0.8, rate: 0.95, sample: '同学，这是御姐音播报，该出发了。' },
+    loli: { name: '萝莉音', desc: '甜萌高音', pitch: 1.85, rate: 1.08, sample: '同学同学，这是萝莉音播报哦。' },
+    youth: { name: '青年音', desc: '阳光朝气', pitch: 1.05, rate: 1.08, prefer: /male|男|Yunxi|Yunjian|Kangkang|Liang/i, sample: '同学你好，这是青年音播报，加油！' }
+  };
+
+  function styleOf(key) {
+    return VOICE_STYLES[key] || VOICE_STYLES.native;
+  }
+
+  function pickZhVoice(st) {
     try {
       var vs = global.speechSynthesis.getVoices() || [];
+      if (st && st.prefer) {
+        for (var p = 0; p < vs.length; p++) {
+          if (st.prefer.test(vs[p].name || '')) return vs[p];
+        }
+      }
       for (var i = 0; i < vs.length; i++) {
         if (/zh|Chinese|中文/i.test(vs[i].lang || '') || /Chinese|中文|普通话/i.test(vs[i].name || '')) return vs[i];
       }
@@ -67,23 +87,29 @@
     return null;
   }
 
-  function speak(text, force) {
+  function speak(text, force, styleKey) {
     if (!('speechSynthesis' in global)) return false;
     if (!force && !Store.settings().voice) return false;
+    var st = styleOf(styleKey || (Store.settings && Store.settings().voiceStyle));
     try {
       var syn = global.speechSynthesis;
       syn.cancel();
       var u = new global.SpeechSynthesisUtterance(String(text || ''));
       u.lang = 'zh-CN';
-      u.rate = 1;
-      u.pitch = 1;
+      u.rate = st.rate || 1;
+      u.pitch = st.pitch || 1;
       u.volume = 1;
-      var v = pickZhVoice();
+      var v = pickZhVoice(st);
       if (v) u.voice = v;
       if (syn.resume) syn.resume();
       setTimeout(function () { try { syn.speak(u); } catch (e) {} }, 60);
       return true;
     } catch (e) { return false; }
+  }
+
+  function previewVoice(styleKey) {
+    var st = styleOf(styleKey);
+    return speak(st.sample, true, styleKey);
   }
 
   var audioUnlocked = false;
@@ -106,7 +132,7 @@
   }
 
   function speakText(text) { return speak(text, true); }
-  function testVoice() { return speak('同学你好，这是课前语音播报测试。', true); }
+  function testVoice() { return speak('同学你好，这是课前语音播报测试。', true, (Store.settings() || {}).voiceStyle); }
 
   function notify(title, body) {
     if (!Store.settings().notify) return;
@@ -266,6 +292,9 @@
     unlock: unlock,
     speakText: speakText,
     testVoice: testVoice,
+    previewVoice: previewVoice,
+    VOICE_STYLES: VOICE_STYLES,
+    styleOf: styleOf,
     requestNotify: requestNotify,
     setOnAlarm: setOnAlarm,
     check: check,
