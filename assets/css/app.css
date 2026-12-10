@@ -1145,6 +1145,27 @@ button { cursor: pointer; border: none; background: none; }
 .cam-box { width: 100%; max-width: 360px; background: #000; border-radius: 16px; overflow: hidden; }
 .cam-box video { width: 100%; height: auto; display: block; background: #000; }
 .cam-bar { display: flex; gap: 10px; justify-content: center; padding: 12px; background: #111; }
+.checkin-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 16px; margin: 10px 0;
+}
+.ck-left { min-width: 0; }
+.ck-streak { display: flex; align-items: baseline; gap: 6px; }
+.ck-streak b { font-size: 24px; color: var(--accent); }
+.ck-streak span { font-size: 11px; color: var(--ink-3); }
+.ck-dots { display: flex; gap: 5px; margin-top: 8px; }
+.ck-dot { width: 13px; height: 13px; border-radius: 50%; background: #e7ebe6; }
+.ck-dot.on { background: var(--accent); }
+.ck-done {
+  display: flex; align-items: center; gap: 5px; color: var(--accent-ink);
+  background: var(--accent-soft); border-radius: 10px; padding: 8px 12px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.num-inline {
+  width: 64px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 13px;
+}
 .login-gate .field { text-align: left; }
 .lg-note { font-size: 11px; color: var(--ink-3); margin-top: 12px; line-height: 1.6; }
 .top-avatar, .avatar-lg { overflow: hidden; }
