@@ -104,7 +104,7 @@
       term: { start: '2026-08-31', totalWeeks: 18 },
       settings: {
         leadMinutes: 20, voice: true, ring: true, notify: true, autoReview: true,
-        rate: 1, theme: 'light', onboarded: false, autoBackup: true, ringtoneData: '', ringtone: 'classic'
+        rate: 1, theme: 'light', onboarded: false, autoBackup: true, ringtoneData: ''
       },
       courses: [],
       timetables: [{ id: 'tb-1', name: '我的课表' }],
