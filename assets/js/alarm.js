@@ -46,6 +46,15 @@
     osc.stop(when + dur + 0.05);
   }
 
+  var RINGTONES = {
+    classic: { notes: [[659.25, 0.26, 0.30, 0.2, 'sine'], [659.25, 0.26, 0.44, 0.2, 'sine'], [523.25, 0.32, 0.22, 0.18, 'sine']], gap: 0.5 },
+    dingdong: { notes: [[1318.51, 0.5, 0.5, 0.2, 'sine'], [987.77, 0.6, 0.2, 0.2, 'sine']], gap: 0.6 },
+    crisp: { notes: [[880, 0.36, 0.3, 0.22, 'sine'], [1174.66, 0.36, 0.3, 0.22, 'triangle'], [1318.51, 0.4, 0.2, 0.22, 'triangle']], gap: 0.45 },
+    soft: { notes: [[523.25, 0.7, 0.5, 0.14, 'sine'], [659.25, 0.7, 0.5, 0.14, 'sine'], [783.99, 0.8, 0.2, 0.14, 'sine']], gap: 0.8 },
+    urgent: { notes: [[1046.5, 0.14, 0.16, 0.24, 'square'], [1046.5, 0.14, 0.16, 0.24, 'square'], [1318.51, 0.14, 0.16, 0.24, 'square'], [1318.51, 0.14, 0.16, 0.24, 'square']], gap: 0.22 },
+    doorbell: { notes: [[783.99, 0.45, 0.5, 0.2, 'triangle'], [587.33, 0.55, 0.2, 0.2, 'triangle'], [783.99, 0.45, 0.5, 0.2, 'triangle'], [587.33, 0.55, 0.2, 0.2, 'triangle']], gap: 0.5 }
+  };
+
   function playBell(cycles) {
     var s = (Store.settings && Store.settings()) || {};
     if (s.ringtoneData) {
@@ -54,20 +63,21 @@
         a.volume = 0.9;
         a.play().catch(function () {});
         return;
-      } catch (e) { /* fall through to synth */ }
+      } catch (e) { /* fall through */ }
     }
     var ctx = ensureAudio();
     if (!ctx) return;
+    var pat = RINGTONES[s.ringtone] || RINGTONES.classic;
     var t = ctx.currentTime + 0.05;
-    var notes = [880, 1174.66, 987.77, 1318.51];
     var loops = cycles || 3;
     for (var c = 0; c < loops; c++) {
-      for (var i = 0; i < notes.length; i++) {
-        tone(ctx, t, notes[i], 0.42, 0.22, i % 2 ? 'triangle' : 'sine');
-        tone(ctx, t, notes[i] / 2, 0.42, 0.1, 'sine');
-        t += 0.34;
+      for (var i = 0; i < pat.notes.length; i++) {
+        var n = pat.notes[i];
+        tone(ctx, t, n[0], n[1], n[3], n[4]);
+        tone(ctx, t, n[0] / 2, n[1], n[3] * 0.4, 'sine');
+        t += n[2];
       }
-      t += 0.5;
+      t += pat.gap;
     }
   }
 
