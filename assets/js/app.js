@@ -302,7 +302,7 @@
     var actions = '<button class="btn btn-light" data-action="test-alarm">' + icon('bell', 16) + '测试呼叫</button>' +
       '<button class="btn btn-ghost-light" data-action="start-review" data-course-id="' + esc(n.group.id) + '">' + icon('book', 16) + '课前复习</button>';
     var foot = n.state === 'before' && n.minutes <= lead
-      ? '<span class="ring-note">' + icon('bell', 13) + '铃声将在 ' + Math.max(1, Math.round(n.minutes)) + ' 分钟后到达</span><span>提前 ' + lead + ' 分钟</span>'
+      ? '<span class="ring-note">' + icon('bell', 13) + '提醒将在 ' + Math.max(1, Math.round(n.minutes)) + ' 分钟后到达</span><span>提前 ' + lead + ' 分钟</span>'
       : '<span class="ring-note">' + icon('timer', 13) + '第 ' + n.week + ' 周 · 课后复习已排期</span><span>' + esc(n.group.teacher) + '</span>';
     return '' +
       '<div class="hero">' +
@@ -323,32 +323,43 @@
     return '<div class="ck-box"><b>' + esc(val) + '</b><span>' + esc(label) + '</span></div>';
   }
 
-  function checkinStatsSheet() {
+  var checkinYm = '';
+  function checkinStatsSheet(ymArg) {
     var set = {};
     Store.checkins().forEach(function (k) { set[k] = 1; });
     var bj = new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
     var p = function (n) { return n < 10 ? '0' + n : '' + n; };
     var keyOf = function (d) { return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
-    var week = 0;
-    for (var i = 0; i < 7; i++) { var d = new Date(bj.getTime()); d.setDate(d.getDate() - i); if (set[keyOf(d)]) week++; }
-    var ym = bj.getFullYear() + '-' + p(bj.getMonth() + 1), yy = String(bj.getFullYear());
-    var month = 0, yearCnt = 0;
-    Store.checkins().forEach(function (k) { if (k.indexOf(ym) === 0) month++; if (k.indexOf(yy) === 0) yearCnt++; });
-    var grid = '';
-    for (var j = 29; j >= 0; j--) {
-      var dd = new Date(bj.getTime()); dd.setDate(dd.getDate() - j);
-      grid += '<span class="ck-cell' + (set[keyOf(dd)] ? ' on' : '') + '" title="' + keyOf(dd) + '"></span>';
+    var todayKey = keyOf(bj);
+    var ym = ymArg || checkinYm || (bj.getFullYear() + '-' + p(bj.getMonth() + 1));
+    checkinYm = ym;
+    var y = parseInt(ym.slice(0, 4), 10), m = parseInt(ym.slice(5, 7), 10);
+    var startWd = new Date(y, m - 1, 1).getDay();
+    var daysInMonth = new Date(y, m, 0).getDate();
+    var prefix = y + '-' + p(m);
+    var monthCnt = 0, yearCnt = 0;
+    Store.checkins().forEach(function (k) {
+      if (k.indexOf(prefix) === 0) monthCnt++;
+      if (k.indexOf(String(y)) === 0) yearCnt++;
+    });
+    var cells = '';
+    for (var i = 0; i < startWd; i++) cells += '<span class="cal-day empty"></span>';
+    for (var d = 1; d <= daysInMonth; d++) {
+      var key = y + '-' + p(m) + '-' + p(d);
+      var cls = 'cal-day' + (set[key] ? ' on' : '') + (key === todayKey ? ' today' : '');
+      cells += '<span class="' + cls + '">' + d + '</span>';
     }
-    var body = '<div class="ck-stats">' +
-      statBox('连续', Store.checkinStreak() + ' 天') +
-      statBox('本周', week + ' 次') +
-      statBox('本月', month + ' 次') +
-      statBox('今年', yearCnt + ' 次') +
-      statBox('总计', Store.checkins().length + ' 次') +
+    var body = '<div class="cal-stats">' +
+      statBox('本月', monthCnt + ' 次') + statBox('今年', yearCnt + ' 次') +
+      statBox('连续', Store.checkinStreak() + ' 天') + statBox('总计', Store.checkins().length + ' 次') +
       '</div>' +
-      '<div class="muted-text" style="margin:10px 0 6px">最近 30 天</div>' +
-      '<div class="ck-grid">' + grid + '</div>' +
-      '<div class="tip" style="margin-top:12px">' + icon('info', 13) + '<span>按北京时间统计，每天计一次。</span></div>';
+      '<div class="cal-head"><button class="mini-btn quiet" data-action="ck-prev">‹</button>' +
+      '<b>' + y + ' 年 ' + m + ' 月</b>' +
+      '<button class="mini-btn quiet" data-action="ck-next">›</button></div>' +
+      '<div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>' +
+      '<div class="cal-grid">' + cells + '</div>' +
+      '<div class="tip" style="margin-top:10px">' + icon('info', 13) + '<span>按北京时间统计，绿色为已打卡；用左右箭头切换月份（可跨年查看）。</span></div>' +
+      '<div style="margin-top:10px"><button class="btn btn-quiet btn-block" data-action="ck-today">回到本月</button></div>';
     openSheet('打卡统计', body);
   }
 
@@ -787,21 +798,17 @@
 
       sec('提醒设置', '点击即生效') +
       '<div class="settings-card">' +
-      '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
-      '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
+      '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">提前量</div><div class="d">选预设或自己填 1–120 分钟</div></div></div>' +
+      '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips +
+      '<span class="lead-custom"><input id="leadCustom" class="num-inline" type="number" min="1" max="120" value="' + esc(String(s.leadMinutes)) + '" /><button class="mini-btn" data-action="save-lead-custom">用</button></span>' +
+      '</div></div>' +
       
       switchRow({ icon: 'bell', title: '振动', desc: '', key: 'vibrate', on: s.vibrate }) +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '只用 AI 语音播报，无背景铃声', key: 'voice', on: s.voice }) +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
-      '<div class="setting-row"><div class="s-icon">' + icon('clock', 17) + '</div>' +
-      '<div class="s-text"><div class="t">时间速度</div><div class="d">默认实时；×60/×300 仅演示用</div></div></div>' +
-      '<div style="padding:0 0 13px"><div class="chip-row">' + rates + '</div></div>' +
       switchRow({ icon: 'moon', title: '深色模式', desc: '晚自习与夜间使用', key: 'themeDark', on: s.theme === 'dark' }) +
-      '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div>' +
-      '<div class="s-text"><div class="t">自定义提前量</div><div class="d">1–120 分钟，填了就用它</div></div>' +
-      '<input id="leadCustom" class="num-inline" type="number" min="1" max="120" value="' + esc(String(s.leadMinutes)) + '" />' +
-      '<button class="mini-btn" data-action="save-lead-custom">保存</button></div>' +
+      
       '</div>' +
 
       (due.length ? sec('待复习课程', due.length + ' 门') + '<div class="settings-card">' + due.map(function (x) {
@@ -2892,6 +2899,19 @@ var n = nextClass(now);
         break;
       }
       case 'checkin-stats': checkinStatsSheet(); break;
+      case 'ck-prev': {
+        var py = parseInt((checkinYm || '').slice(0, 4), 10), pm = parseInt((checkinYm || '').slice(5, 7), 10) - 1;
+        if (pm < 1) { pm = 12; py--; }
+        checkinStatsSheet(py + '-' + (pm < 10 ? '0' + pm : '' + pm));
+        break;
+      }
+      case 'ck-next': {
+        var ny = parseInt((checkinYm || '').slice(0, 4), 10), nm = parseInt((checkinYm || '').slice(5, 7), 10) + 1;
+        if (nm > 12) { nm = 1; ny++; }
+        checkinStatsSheet(ny + '-' + (nm < 10 ? '0' + nm : '' + nm));
+        break;
+      }
+      case 'ck-today': checkinYm = ''; checkinStatsSheet(); break;
       case 'set-rate': {
         var r = Number(el.getAttribute('data-value'));
         Alarm.setRate(r);
