@@ -87,29 +87,55 @@
     return null;
   }
 
-  function speak(text, force, styleKey) {
+  function findVoiceByURI(uri) {
+    if (!uri) return null;
+    try {
+      var vs = global.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if ((vs[i].voiceURI || vs[i].name) === uri) return vs[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function listZhVoices() {
+    try {
+      var vs = global.speechSynthesis.getVoices() || [];
+      var out = []; var seen = {};
+      for (var i = 0; i < vs.length; i++) {
+        var v = vs[i]; var nm = v.name || ''; var lg = v.lang || '';
+        if (/^zh/i.test(lg) || /chinese|中文|普通话|huihui|kangkang|yaoyao|xiaoxiao|xiaoyi|yunxi|yunjian|yunyang|tingting|meijia/i.test(nm)) {
+          var key = v.voiceURI || nm;
+          if (!seen[key]) { seen[key] = 1; out.push({ name: nm, lang: lg, voiceURI: key }); }
+        }
+      }
+      return out;
+    } catch (e) { return []; }
+  }
+
+  function speak(text, force, voiceURI) {
     if (!('speechSynthesis' in global)) return false;
     if (!force && !Store.settings().voice) return false;
-    var st = styleOf(styleKey || (Store.settings && Store.settings().voiceStyle));
     try {
       var syn = global.speechSynthesis;
       syn.cancel();
       var u = new global.SpeechSynthesisUtterance(String(text || ''));
       u.lang = 'zh-CN';
-      u.rate = st.rate || 1;
-      u.pitch = st.pitch || 1;
+      u.rate = 1;
+      u.pitch = 1;
       u.volume = 1;
-      var v = pickZhVoice(st);
-      if (v) u.voice = v;
+      var uri = voiceURI || (Store.settings && Store.settings().voiceURI);
+      var v = findVoiceByURI(uri) || pickZhVoice();
+      if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
       if (syn.resume) syn.resume();
       setTimeout(function () { try { syn.speak(u); } catch (e) {} }, 60);
       return true;
     } catch (e) { return false; }
   }
 
-  function previewVoice(styleKey) {
+  function previewVoice(voiceURI) {
     var sample = '同学你好，还有 20 分钟就要上课了，请收拾好随身物品，准备出发。';
-    return speak(sample, true, styleKey);
+    return speak(sample, true, voiceURI);
   }
 
   var audioUnlocked = false;
@@ -132,7 +158,7 @@
   }
 
   function speakText(text) { return speak(text, true); }
-  function testVoice() { return speak('同学你好，这是课前语音播报测试。', true, (Store.settings() || {}).voiceStyle); }
+  function testVoice() { return speak('同学你好，这是课前语音播报测试。', true, (Store.settings() || {}).voiceURI); }
 
   function notify(title, body) {
     if (!Store.settings().notify) return;
@@ -293,6 +319,7 @@
     speakText: speakText,
     testVoice: testVoice,
     previewVoice: previewVoice,
+    listZhVoices: listZhVoices,
     VOICE_STYLES: VOICE_STYLES,
     styleOf: styleOf,
     requestNotify: requestNotify,
