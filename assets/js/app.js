@@ -319,6 +319,28 @@
       '</div>';
   }
 
+  function checkinBlock() {
+    var set = {};
+    Store.checkins().forEach(function (k) { set[k] = 1; });
+    var done = set[Store.todayKeyBJ()] === 1;
+    var streak = Store.checkinStreak();
+    var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var bj = new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+    var dots = '';
+    for (var i = 6; i >= 0; i--) {
+      var dd = new Date(bj.getTime());
+      dd.setDate(dd.getDate() - i);
+      var key = dd.getFullYear() + '-' + pad2(dd.getMonth() + 1) + '-' + pad2(dd.getDate());
+      dots += '<span class="ck-dot' + (set[key] ? ' on' : '') + '"></span>';
+    }
+    return '<div class="checkin-card"><div class="ck-left">' +
+      '<div class="ck-streak"><b>' + streak + '</b><span>天连续打卡</span></div>' +
+      '<div class="ck-dots">' + dots + '</div></div>' +
+      (done ? '<div class="ck-done">' + icon('check', 15) + '今日已打卡</div>' :
+        '<button class="btn btn-primary" data-action="checkin">' + icon('check', 15) + '今日打卡</button>') +
+      '</div>';
+  }
+
   function renderToday() {
     var now = nowDate();
     var w = currentWeek();
@@ -420,6 +442,7 @@
     return '' +
       demoBanner() +
       heroBlock() +
+      sec('每日打卡', '坚持记录') + checkinBlock() +
       '<div class="quick-grid">' +
       '<div class="stat-card"><div class="label">第 ' + w + ' 教学周 · 今日课程</div><div class="value">' + todayCourses.length + '<small>节</small></div><div class="sub">' + (todayCourses.length ? todayCourses[0].start + ' 第一节' : '今天休息') + '</div></div>' +
       '<div class="stat-card"><div class="label">最近考试</div><div class="value">' + (exam ? exam.days : '—') + '<small>' + (exam ? '天' : '') + '</small></div><div class="sub">' + (due.length ? ('待复习 ' + due.length + ' 门') : '复习节奏正常') + '</div></div>' +
@@ -733,6 +756,10 @@
       '<div class="settings-card">' +
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
+      '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div>' +
+      '<div class="s-text"><div class="t">自定义提前量</div><div class="d">1–120 分钟，填了就用它</div></div>' +
+      '<input id="leadCustom" class="num-inline" type="number" min="1" max="120" value="' + esc(String(s.leadMinutes)) + '" />' +
+      '<button class="mini-btn" data-action="save-lead-custom">保存</button></div>' +
       switchRow({ icon: 'bell', title: '振动', desc: '', key: 'vibrate', on: s.vibrate }) +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '只用 AI 语音播报，无背景铃声', key: 'voice', on: s.voice }) +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
@@ -901,7 +928,7 @@
 
     var hm = document.getElementById('heroMinutes');
     if (hm && currentTab === 'today') {
-      var n = nextClass(now);
+var n = nextClass(now);
       if (n) {
         var isHours = n.minutes >= 120 && n.state === 'future';
         hm.textContent = isHours ? Math.round(n.minutes / 60) : Math.max(1, Math.round(n.minutes));
@@ -2780,7 +2807,11 @@
           toast('已清空全部数据');
         }
         break;
-      case 'test-alarm': Alarm.test(); break;
+      case 'test-alarm': {
+        var testRes = Alarm.test();
+        if (!testRes) { toast('请先在课表里添加课程'); }
+        break;
+      }
       case 'preview-ring':
         if (!Store.settings().ringtoneData) { toast('还没有选择铃声，请先在下方选择本机音频'); break; }
         Alarm.previewRing();
@@ -2822,6 +2853,20 @@
         var chipsEls = el.parentNode.querySelectorAll('.chip');
         for (var j = 0; j < chipsEls.length; j++) chipsEls[j].classList.toggle('is-on', Number(chipsEls[j].getAttribute('data-value')) === lead);
         toast('默认提前量已设为 ' + lead + ' 分钟');
+        break;
+      }
+      case 'save-lead-custom': {
+        var lc = document.getElementById('leadCustom');
+        var lv = Math.max(1, Math.min(120, Number(lc && lc.value) || Number(Store.settings().leadMinutes) || 20));
+        Store.setSetting('leadMinutes', lv);
+        render();
+        toast('默认提前量已设为 ' + lv + ' 分钟');
+        break;
+      }
+      case 'checkin': {
+        var cst = Store.addCheckin();
+        render();
+        toast('打卡成功，已连续 ' + cst + ' 天');
         break;
       }
       case 'set-rate': {
@@ -3203,6 +3248,15 @@
     paintGateAvatar();
   }
 
+  function startStatusClock() {
+    function tickClock() {
+      var el = document.getElementById('statusClock');
+      if (el) el.textContent = Alarm.timeStr(Alarm.now());
+    }
+    tickClock();
+    global.setInterval(tickClock, 1000);
+  }
+
   function init() {
     syncAppHeight();
     window.addEventListener('resize', syncAppHeight);
@@ -3220,6 +3274,7 @@
     setTab('today');
     Alarm.setOnAlarm(showAlarm);
     Alarm.start();
+    startStatusClock();
     initLoginGate();
     render(true);
     updateLive();
