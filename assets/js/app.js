@@ -710,11 +710,6 @@
     var rates = [1, 60, 300].map(function (r) {
       return '<button class="chip' + (Number(s.rate) === r ? ' is-on' : '') + '" data-action="set-rate" data-value="' + r + '">' + (r === 1 ? '实时' : '×' + r) + '</button>';
     }).join('');
-    var ringDefs = [['classic', '经典'], ['dingdong', '叮咚'], ['crisp', '清脆'], ['soft', '温和'], ['urgent', '急促'], ['doorbell', '门铃']];
-    var ringChips = ringDefs.map(function (x) {
-      return '<button class="chip' + (String(s.ringtone || 'classic') === x[0] ? ' is-on' : '') +
-        '" data-action="set-ringtone" data-value="' + x[0] + '">' + x[1] + '</button>';
-    }).join('');
     var n = nextClass(nowDate());
     var due = Store.dueReviews();
     return '' +
@@ -738,7 +733,6 @@
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
       switchRow({ icon: 'bell', title: '铃声', desc: '', key: 'ring', on: s.ring }) +
-      '<div style="padding:0 0 13px"><div class="chip-row">' + ringChips + '</div></div>' +
       '<div class="setting-row"><div class="s-icon">' + icon('bell', 17) + '</div>' +
       '<div class="s-text"><div class="t">自定义铃声（本机音频）</div>' +
       '<div class="d">' + (s.ringtoneData ? '已选择本机音频铃声' : '选手机里的 mp3/铃声文件（系统铃声需先导出为文件）') + '</div></div>' +
@@ -2793,12 +2787,6 @@
         break;
       case 'test-alarm': Alarm.test(); break;
       case 'preview-ring': Alarm.previewRing(); break;
-      case 'set-ringtone':
-        Store.setSetting('ringtone', el.getAttribute('data-value'));
-        Alarm.previewRing();
-        render();
-        toast('铃声已更换');
-        break;
       case 'clear-ringtone-audio': Store.setSetting('ringtoneData', ''); render(); toast('已恢复默认铃声'); break;
       case 'dismiss-alarm': dismissAlarm(); break;
       case 'snooze-alarm': snoozeAlarm(); break;
