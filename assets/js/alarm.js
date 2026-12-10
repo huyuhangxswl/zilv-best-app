@@ -14,9 +14,10 @@
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
-  function now() { return new Date(virtual); }
+  function bjShift() { return (480 + new Date().getTimezoneOffset()) * 60000; }
+  function now() { return new Date(virtual + bjShift()); }
 
-  function timeStr(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function timeStr(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
 
   function todayISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
@@ -126,8 +127,11 @@
 
   function trigger(course, minutesLeft, demo) {
     var settings = Store.settings();
-    var text = '同学你好，距离《' + course.name + '》上课还有 ' + minutesLeft +
-      ' 分钟，地点在' + course.location + '，请收拾好随身物品，准备出发。';
+    var wdNames = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    var wd = course.weekday ? wdNames[Number(course.weekday)] : '';
+    var text = '同学你好，' + (wd ? wd + '的 ' : '') + (course.start || '') + ' 有《' + course.name +
+      '》，还有 ' + minutesLeft + ' 分钟上课，地点在' + (course.location || '待定') +
+      '，请收拾好随身物品，准备出发。';
     if (settings.vibrate && global.navigator && typeof global.navigator.vibrate === 'function') {
       try { global.navigator.vibrate([220, 120, 220, 120, 400]); } catch (e) {}
     }
@@ -173,8 +177,8 @@
   function jumpTo(timeStr) {
     var d = now();
     var parts = (timeStr || '08:00').split(':');
-    d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
-    virtual = d.getTime();
+    d.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), parseInt(parts[2] || 0, 10), 0);
+    virtual = d.getTime() - bjShift();
     lastReal = Date.now();
   }
 
@@ -182,9 +186,8 @@
     var d = now();
     var weekday = d.getDay() === 0 ? 7 : d.getDay();
     var courses = Store.activeCoursesOfDay(weekday, d);
-    var course = courses[0] || Store.activeCourses()[0] || {
-      name: '高等数学 A', location: '启明楼 A301', start: '08:00', color: '#0e7c66'
-    };
+    var course = courses[0] || Store.activeCourses()[0];
+    if (!course) return null;
     var lead = Number(Store.settings().leadMinutes) || 20;
     return trigger(course, lead, true);
   }
