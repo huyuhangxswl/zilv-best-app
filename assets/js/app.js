@@ -920,18 +920,34 @@ var rs = reviewState(n.courseId);
       '</div>';
   }
 
-  function voiceStyleName(k) {
-    var styles = (typeof Alarm !== 'undefined' && Alarm.VOICE_STYLES) || {};
-    return (styles[k] && styles[k].name) || '原生AI播报音';
+  var voiceListCache = [];
+
+  function shortVoiceName(n) {
+    var s = String(n || '');
+    s = s.replace(/\s*-\s*(Chinese|中文|普通话).*$/i, '');
+    s = s.replace(/\s*[（(][^（()）]*[)）]\s*$/, '');
+    return s.trim() || String(n || '');
   }
 
-  function voiceStyleChips(current) {
-    var order = ['native', 'male', 'female', 'funny', 'gentle', 'queen', 'loli', 'youth'];
-    var styles = (typeof Alarm !== 'undefined' && Alarm.VOICE_STYLES) || {};
-    return '<div class="chip-row voice-chips">' + order.map(function (k) {
-      var st = styles[k] || { name: k };
-      return '<button class="chip voice-chip' + (current === k ? ' is-on' : '') + '" data-action="set-voice-style" data-value="' + k + '">' + esc(st.name) + '</button>';
-    }).join('') + '</div>';
+  function currentVoiceName(uri) {
+    if (!uri) return '系统默认';
+    var list = (typeof Alarm !== 'undefined' && Alarm.listZhVoices) ? Alarm.listZhVoices() : [];
+    for (var i = 0; i < list.length; i++) { if (list[i].voiceURI === uri) return shortVoiceName(list[i].name); }
+    return '系统默认';
+  }
+
+  function voiceListHTML(current) {
+    var list = (typeof Alarm !== 'undefined' && Alarm.listZhVoices) ? Alarm.listZhVoices() : [];
+    voiceListCache = list;
+    var html = '<div class="voice-tip">这些是你设备里真实存在的中文发音人，点任意一个就能听到不同的嗓子（同一句话）：</div>';
+    html += '<div class="chip-row voice-chips">';
+    html += '<button class="chip voice-chip' + (!current ? ' is-on' : '') + '" data-action="set-voice-uri" data-idx="">系统默认</button>';
+    list.forEach(function (v, idx) {
+      html += '<button class="chip voice-chip' + (current === v.voiceURI ? ' is-on' : '') + '" data-action="set-voice-uri" data-idx="' + idx + '">' + esc(shortVoiceName(v.name)) + '</button>';
+    });
+    html += '</div>';
+    if (!list.length) html += '<div class="voice-tip warn">没检测到你设备里的中文发音人。先点下面“测试语音播报”确认能出声；若还想要更多音色，可接入在线语音合成。</div>';
+    return html;
   }
 
   function renderAlarm() {
@@ -971,11 +987,10 @@ var rs = reviewState(n.courseId);
       switchRow({ icon: 'bell', title: '振动', desc: '', key: 'vibrate', on: s.vibrate }) +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '只用 AI 语音播报，无背景铃声', key: 'voice', on: s.voice }) +
       '<div class="setting-row"><div class="s-icon">' + icon('mic', 17) + '</div>' +
-      '<div class="s-text"><div class="t">播报音色</div><div class="d" id="voiceStyleName">当前：' + esc(voiceStyleName(s.voiceStyle)) + '</div></div>' +
+      '<div class="s-text"><div class="t">播报音色</div><div class="d" id="voiceStyleName">当前：' + esc(currentVoiceName(s.voiceURI)) + '</div></div>' +
       '<button class="mini-btn quiet" data-action="toggle-voice-picker">选择音色</button></div>' +
       '<div id="voicePickerPanel" class="voice-picker" style="display:none">' +
-      '<div class="voice-tip">点选任意音色即可试听，选定后课前播报都用这个声音</div>' +
-      voiceStyleChips(s.voiceStyle) +
+      voiceListHTML(s.voiceURI) +
       '</div>' +
       '<div class="setting-row"><div class="s-icon">' + icon('mic', 17) + '</div>' +
       '<div class="s-text"><div class="t">测试语音播报</div><div class="d">点一下试听；手机需非静音、音量开启</div></div>' +
@@ -3165,18 +3180,21 @@ var n = nextClass(now);
         }
         break;
       }
-      case 'set-voice-style': {
-        var vStyle = el.getAttribute('data-value');
-        Store.setSetting('voiceStyle', vStyle);
+      case 'set-voice-uri': {
+        var vidx = el.getAttribute('data-idx');
+        var vuri = '';
+        if (vidx !== null && vidx !== '') { var vv = voiceListCache[Number(vidx)]; vuri = vv ? vv.voiceURI : ''; }
+        Store.setSetting('voiceURI', vuri);
         var vpEl = document.getElementById('voicePickerPanel');
         if (vpEl) {
           var vchips = vpEl.querySelectorAll('.voice-chip');
-          for (var vi = 0; vi < vchips.length; vi++) vchips[vi].classList.toggle('is-on', vchips[vi].getAttribute('data-value') === vStyle);
+          for (var vi = 0; vi < vchips.length; vi++) vchips[vi].classList.remove('is-on');
+          el.classList.add('is-on');
         }
         var nmEl = document.getElementById('voiceStyleName');
-        if (nmEl) nmEl.textContent = '当前：' + voiceStyleName(vStyle);
-        var okPrev = Alarm.previewVoice ? Alarm.previewVoice(vStyle) : false;
-        toast(okPrev ? ('已切换为「' + voiceStyleName(vStyle) + '」，试听中') : '已切换音色（当前浏览器无法试听）');
+        if (nmEl) nmEl.textContent = '当前：' + currentVoiceName(vuri);
+        var okPrev = Alarm.previewVoice ? Alarm.previewVoice(vuri) : false;
+        toast(okPrev ? ('正在试听：' + currentVoiceName(vuri)) : '已选择该发音人');
         break;
       }
       case 'test-voice': {
@@ -3639,6 +3657,13 @@ var n = nextClass(now);
     setTab('today');
     Alarm.setOnAlarm(showAlarm);
     Alarm.start();
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = function () {
+          if (currentTab === 'alarm') render();
+        };
+      }
+    } catch (e) {}
     startStatusClock();
     var unlockOnce = function () {
       try { Alarm.unlock(); } catch (e) {}
