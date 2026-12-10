@@ -1,4 +1,4 @@
-var CACHE = 'zhishi-v1.11.4';
+var CACHE = 'zhishi-v1.11.5';
 var ASSETS = [
   './index.html',
   './manifest.json',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', function (event) {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).then(function (response) {
+      fetch(request, { cache: 'no-store' }).then(function (response) {
         var copy = response.clone();
         caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
         return response;
