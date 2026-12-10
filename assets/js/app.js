@@ -922,11 +922,32 @@ var rs = reviewState(n.courseId);
 
   var voiceListCache = [];
 
+  var VOICE_CN_MAP = [
+    [/huihui/i, '慧慧 · 女声'],
+    [/kangkang/i, '康康 · 男声'],
+    [/yaoyao/i, '瑶瑶 · 女声'],
+    [/xiaoxiao/i, '晓晓 · 女声'],
+    [/xiaoyi/i, '晓伊 · 女声'],
+    [/yunjian/i, '云健 · 男声'],
+    [/yunyang/i, '云扬 · 男声'],
+    [/yunxia/i, '云夏 · 男声'],
+    [/yunxi/i, '云希 · 男声'],
+    [/ting-?ting/i, '婷婷 · 女声'],
+    [/mei-?jia/i, '美佳 · 女声'],
+    [/hanhan/i, '涵涵 · 女声'],
+    [/zhiwei/i, '志伟 · 男声'],
+    [/zhihui/i, '智慧 · 女声'],
+    [/sin-?ji/i, '善怡 · 女声'],
+    [/google.*(普通话|mandarin|中文)/i, '谷歌普通话']
+  ];
+
   function shortVoiceName(n) {
-    var s = String(n || '');
-    s = s.replace(/\s*-\s*(Chinese|中文|普通话).*$/i, '');
-    s = s.replace(/\s*[（(][^（()）]*[)）]\s*$/, '');
-    return s.trim() || String(n || '');
+    var raw = String(n || '');
+    for (var i = 0; i < VOICE_CN_MAP.length; i++) {
+      if (VOICE_CN_MAP[i][0].test(raw)) return VOICE_CN_MAP[i][1];
+    }
+    var s = raw.replace(/\s*-\s*(Chinese|中文|普通话).*$/i, '').replace(/\s*[（(][^（()）]*[)）]\s*$/, '').trim();
+    return s || raw || '未知音色';
   }
 
   function currentVoiceName(uri) {
