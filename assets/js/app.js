@@ -947,6 +947,9 @@ var rs = reviewState(n.courseId);
       
       switchRow({ icon: 'bell', title: '振动', desc: '', key: 'vibrate', on: s.vibrate }) +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '只用 AI 语音播报，无背景铃声', key: 'voice', on: s.voice }) +
+      '<div class="setting-row"><div class="s-icon">' + icon('mic', 17) + '</div>' +
+      '<div class="s-text"><div class="t">测试语音播报</div><div class="d">点一下试听；手机需非静音、音量开启</div></div>' +
+      '<button class="mini-btn" data-action="test-voice">测试</button></div>' +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
       switchRow({ icon: 'moon', title: '深色模式', desc: '晚自习与夜间使用', key: 'themeDark', on: s.theme === 'dark' }) +
@@ -3116,6 +3119,18 @@ var n = nextClass(now);
         toast('已删除');
         break;
       }
+      case 'test-voice': {
+        var okv = Alarm.testVoice ? Alarm.testVoice() : false;
+        toast(okv ? '已播放测试语音（如无声，请检查音量/静音键）' : '当前浏览器不支持语音播报');
+        break;
+      }
+      case 'replay-alarm-voice': {
+        if (lastTriggered && Alarm.speakText) {
+          var okr = Alarm.speakText(lastTriggered.text);
+          toast(okr ? '正在播放语音播报' : '播报失败，请检查音量与静音');
+        }
+        break;
+      }
       case 'set-rate': {
         var r = Number(el.getAttribute('data-value'));
         Alarm.setRate(r);
@@ -3555,6 +3570,13 @@ var n = nextClass(now);
     Alarm.setOnAlarm(showAlarm);
     Alarm.start();
     startStatusClock();
+    var unlockOnce = function () {
+      try { Alarm.unlock(); } catch (e) {}
+      document.removeEventListener('pointerdown', unlockOnce);
+      document.removeEventListener('touchstart', unlockOnce);
+    };
+    document.addEventListener('pointerdown', unlockOnce, { passive: true });
+    document.addEventListener('touchstart', unlockOnce, { passive: true });
     initLoginGate();
     render(true);
     updateLive();
