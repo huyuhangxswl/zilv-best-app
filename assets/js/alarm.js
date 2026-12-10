@@ -47,6 +47,15 @@
   }
 
   function playBell(cycles) {
+    var s = (Store.settings && Store.settings()) || {};
+    if (s.ringtoneData) {
+      try {
+        var a = new global.Audio(s.ringtoneData);
+        a.volume = 0.9;
+        a.play().catch(function () {});
+        return;
+      } catch (e) { /* fall through to synth */ }
+    }
     var ctx = ensureAudio();
     if (!ctx) return;
     var t = ctx.currentTime + 0.05;
