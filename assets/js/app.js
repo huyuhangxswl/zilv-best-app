@@ -74,6 +74,53 @@
   var selectedDay = 1;
   var selectedWeek = 1;
   var studyTab = 'listen';
+  var studyScene = '上课';
+  var noteAttachBuf = [];
+  var sceneGroups = {};
+  ['开会', '班会', '团会', '其他'].forEach(function (nm) {
+    sceneGroups['scene-' + nm] = { id: 'scene-' + nm, name: nm, teacher: '', color: '#5b73e8' };
+  });
+  var IDB_NAME = 'zhishiFiles', IDB_STORE = 'blobs';
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = function () {
+        if (!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE);
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbPut(id, blob) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(blob, id);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbGet(id) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(id);
+        req.onsuccess = function () { res(req.result); };
+        req.onerror = function () { rej(req.error); };
+      });
+    });
+  }
+  function idbDel(id) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
   var listenCourseId = '';
   var summaryCourseId = '';
   var editingCourseId = null;
@@ -126,7 +173,9 @@
 
   function groupById(id) {
     var c = Store.courseById(id);
-    return c ? groupOf(c) : courseGroups().filter(function (g) { return g.id === id; })[0] || null;
+    if (c) return groupOf(c);
+    if (sceneGroups[id]) return sceneGroups[id];
+    return courseGroups().filter(function (g) { return g.id === id; })[0] || null;
   }
 
   function courseActiveInWeek(c, week) {
@@ -613,12 +662,20 @@
   }
 
   function lectureStageHTML() {
-    var groups = courseGroups();
-    if (!listenCourseId && groups.length) listenCourseId = groups[0].id;
+    var isClass = studyScene === '上课';
+    var groups = isClass ? courseGroups() : [sceneGroups['scene-' + studyScene]];
+    if (isClass) {
+      if (!listenCourseId && groups.length) listenCourseId = groups[0].id;
+    } else {
+      listenCourseId = 'scene-' + studyScene;
+    }
     var g = groupById(listenCourseId) || groups[0] || null;
-    var options = groups.map(function (x) {
-      return '<button class="cs-item' + (x.id === listenCourseId ? ' is-on' : '') + '" data-action="select-course" data-course-id="' + esc(x.id) + '">' + esc(x.name) + '</button>';
+    var sceneChips = ['上课', '开会', '班会', '团会', '其他'].map(function (x) {
+      return '<button class="chip' + (studyScene === x ? ' is-on' : '') + '" data-action="set-scene" data-value="' + esc(x) + '">' + esc(x) + '</button>';
     }).join('');
+    var options = isClass ? groups.map(function (x) {
+      return '<button class="cs-item' + (x.id === listenCourseId ? ' is-on' : '') + '" data-action="select-course" data-course-id="' + esc(x.id) + '">' + esc(x.name) + '</button>';
+    }).join('') : '';
     var rec = Speech.isRecording() || simulating;
     var text = '';
     if (simulating) text = simText;
@@ -626,25 +683,49 @@
       var cur = Speech.current();
       text = esc(cur.final) + (cur.interim ? '<span class="interim">' + esc(cur.interim) + '</span>' : '');
     }
-    if (!text) text = '<span class="placeholder">点击「开始听讲」后，课堂语音会在这里实时转写。<br />没有麦克风权限时，可点「模拟课堂」完整体验。<br />识别错的笔记可以在「笔记」里手动编辑。</span>';
-    var actions = rec
-      ? '<button class="btn btn-primary btn-block" data-action="stop-lecture">' + icon('square', 15) + '结束听讲并生成重温卡</button>'
-      : '<button class="btn btn-primary" data-action="start-lecture">' + icon('mic', 16) + '开始听讲</button>' +
-        '<button class="btn btn-quiet" data-action="simulate-lecture">' + icon('spark', 16) + '模拟课堂</button>' +
-        '<button class="btn btn-quiet" data-action="new-manual-note">' + icon('edit', 16) + '手写笔记</button>';
+    if (!text) {
+      text = isClass
+        ? '<span class="placeholder">上课板块用于查看课程与记笔记；如需录音转写，请切到「开会 / 班会 / 团会」。</span>'
+        : '<span class="placeholder">点「开始记录」后，' + esc(studyScene) + '的语音会实时转写并生成笔记。<br />没有麦克风权限时，可点「模拟记录」体验。</span>';
+    }
+    var actions;
+    if (isClass) {
+      actions = '<button class="btn btn-quiet" data-action="new-manual-note">' + icon('edit', 16) + '手写笔记</button>';
+    } else {
+      actions = rec
+        ? '<button class="btn btn-primary btn-block" data-action="stop-lecture">' + icon('square', 15) + '结束记录并生成笔记</button>'
+        : '<button class="btn btn-primary" data-action="start-lecture">' + icon('mic', 16) + '开始记录</button>' +
+          '<button class="btn btn-quiet" data-action="simulate-lecture">' + icon('spark', 16) + '模拟记录</button>' +
+          '<button class="btn btn-quiet" data-action="new-manual-note">' + icon('edit', 16) + '手写笔记</button>';
+    }
+    var medias = (Store.media() || []).filter(function (m) { return m.scene === studyScene; });
+    var mediaRows = medias.map(function (m) {
+      return '<div class="media-row"><div class="media-name">' +
+        icon(m.type && m.type.indexOf('video') === 0 ? 'play' : 'note', 15) +
+        '<span>' + esc(m.name) + '</span></div><div class="media-actions">' +
+        '<button class="mini-btn quiet" data-action="play-media" data-id="' + esc(m.id) + '">播放</button>' +
+        '<button class="mini-btn quiet danger" data-action="delete-media" data-id="' + esc(m.id) + '">删除</button></div></div>';
+    }).join('');
+    var mediaCard = '' +
+      '<div class="section-head" style="margin-top:14px"><h3>本板块音视频</h3>' +
+      '<span class="link" data-action="pick-media">' + icon('upload', 13) + '上传</span></div>' +
+      '<div class="settings-card">' + (mediaRows || '<div class="muted-text" style="padding:6px 0">还没有音视频；可上传手机里的音频/视频，在本机回放。</div>') + '</div>' +
+      '<input type="file" id="mediaFile" accept="audio/*,video/*" hidden />';
 
     return '' +
-      '<div class="course-select">' + options + '</div>' +
+      '<div class="scene-bar chip-row">' + sceneChips + '</div>' +
+      (options ? '<div class="course-select">' + options + '</div>' : '') +
       '<div class="lecture-stage">' +
-      '<div class="lecture-head"><div><div class="l-title">' + esc(g ? g.name : '未选择课程') + '</div>' +
-      '<div class="l-sub">' + esc(g ? (g.teacher || '') + ' · 第 ' + currentWeek() + ' 周' : '先在课表中添加课程') + '</div></div>' +
+      '<div class="lecture-head"><div><div class="l-title">' + esc(g ? g.name : (isClass ? '未选择课程' : studyScene)) + '</div>' +
+      '<div class="l-sub">' + esc(isClass ? (g ? (g.teacher || '') + ' · 第 ' + currentWeek() + ' 周' : '先在课表中添加课程') : studyScene + ' · ' + todayISO(nowDate())) + '</div></div>' +
       '<div class="rec-timer" id="recTimer">' + (rec ? '<span></span>' : '') + '00:00</div></div>' +
       '<div class="lecture-live" id="lectureLive">' + esc(lectureLiveText(g, rec)) + '</div>' +
       '<div class="wave' + (rec ? '' : ' idle') + '" id="wave">' + (function () { var s = ''; for (var i = 0; i < 26; i++) s += '<i style="height:' + (rec ? (18 + Math.random() * 70) : 8) + '%"></i>'; return s; })() + '</div>' +
       '<div class="transcript" id="transcript">' + text + '</div>' +
       '<div class="lecture-actions">' + actions + '</div>' +
       '</div>' +
-      '<div class="tip" style="margin-top:12px">' + icon('shield', 13) + '<span>转写内容只写入本机。识别有误时可进入「笔记」手动修改，不依赖云端模型。</span></div>';
+      '<div class="tip" style="margin-top:12px">' + icon('shield', 13) + '<span>转写内容与音视频都只写入本机；音视频仅用于回放。</span></div>' +
+      mediaCard;
   }
 
   function noteMatchesCourse(n) {
@@ -657,6 +738,7 @@
   function notesListHTML() {
     var q = noteQuery.toLowerCase();
     var list = Store.get().notes.filter(function (n) {
+      if (n.semester && n.semester !== Store.activeSemester()) return false;
       if (!noteMatchesCourse(n)) return false;
       if (!q) return true;
       var hay = (n.courseName + ' ' + (n.text || '') + ' ' + ((n.keywords || []).join(' ')) + ' ' + (n.summary || '')).toLowerCase();
@@ -667,7 +749,15 @@
     }
     return list.map(function (n) {
       var kws = (n.keywords || []).slice(0, 4).map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('');
-      var rs = reviewState(n.courseId);
+var rs = reviewState(n.courseId);
+    var attachBlock = '';
+    if (n.attachments && n.attachments.length) {
+      attachBlock = '<div class="detail-block"><div class="lbl">附件</div><div class="attach-list">' +
+        n.attachments.map(function (a) {
+          return '<div class="attach-row"><span>' + esc(a.name) + '</span>' +
+            '<button class="mini-btn quiet" data-action="open-attachment" data-id="' + esc(a.id) + '" data-name="' + esc(a.name) + '">打开/下载</button></div>';
+        }).join('') + '</div></div>';
+    }
       return '' +
         '<div class="note-card" data-action="open-note" data-id="' + esc(n.id) + '">' +
         '<div class="note-head"><div class="n-course">' + esc(n.courseName) + (n.manual ? '<span class="tag">手写</span>' : '') + '</div><div class="n-date">' + esc(n.date) + '</div></div>' +
@@ -752,7 +842,11 @@
       }).join('');
       body = '<div class="course-select">' + chips + '</div>' + (g ? reportHTML(g.id, g.name) : emptyState('book', '还没有课程', '先在课表里添加课程，再回来生成期末总结。'));
     }
+    var semBar = '<div class="sem-bar chip-row">' + Store.semesters().map(function (x) {
+      return '<button class="chip' + (x === Store.activeSemester() ? ' is-on' : '') + '" data-action="set-semester" data-value="' + esc(x) + '">' + esc(x) + '</button>';
+    }).join('') + '</div>';
     return '' +
+      semBar +
       '<div class="segmented">' +
       '<button class="' + (studyTab === 'listen' ? 'is-on' : '') + '" data-study-tab="listen">课堂</button>' +
       '<button class="' + (studyTab === 'notes' ? 'is-on' : '') + '" data-study-tab="notes">笔记</button>' +
@@ -1178,6 +1272,14 @@ var n = nextClass(now);
       return '<div class="quiz-card"><div class="q"><b>Q' + (i + 1) + '</b> ' + esc(q.question) + '</div><div class="a">答案：' + esc(q.answer) + '</div><div class="quiz-actions"><button class="mini-btn quiet" data-action="toggle-quiz">显示答案</button></div></div>';
     }).join('');
     var rs = reviewState(n.courseId);
+    var attachBlock = '';
+    if (n.attachments && n.attachments.length) {
+      attachBlock = '<div class="detail-block"><div class="lbl">附件</div><div class="attach-list">' +
+        n.attachments.map(function (a) {
+          return '<div class="attach-row"><span>' + esc(a.name) + '</span>' +
+            '<button class="mini-btn quiet" data-action="open-attachment" data-id="' + esc(a.id) + '" data-name="' + esc(a.name) + '">打开/下载</button></div>';
+        }).join('') + '</div></div>';
+    }
     return '' +
       '<h3 style="margin-top:2px">' + esc(n.courseName) + (n.manual ? '<span class="tag">手写</span>' : '') + '</h3>' +
       '<div class="meta">' + esc(n.date + ' ' + (n.start || '') + ' · 听取 ' + (n.duration || 0) + ' 分钟') + ' · ' + esc(rs.text) + '</div>' +
@@ -1186,6 +1288,7 @@ var n = nextClass(now);
       sections +
       (quiz ? '<div class="detail-block"><div class="lbl">挖空小测</div>' + quiz + '</div>' : '') +
       '<div class="detail-block"><div class="lbl">课堂原文</div><p class="note-raw">' + esc(n.text) + '</p></div>' +
+      attachBlock +
       '<div class="lecture-actions" style="margin-top:16px;flex-wrap:wrap">' +
       '<button class="btn btn-secondary" data-action="edit-note" data-id="' + esc(n.id) + '">' + icon('edit', 15) + '编辑</button>' +
       '<button class="btn btn-quiet" data-action="goto-listen" data-course-id="' + esc(n.courseId || '') + '">' + icon('mic', 15) + '再听一节</button>' +
@@ -1204,6 +1307,7 @@ var n = nextClass(now);
     var note = noteId ? Store.get().notes.filter(function (x) { return x.id === noteId; })[0] : null;
     editingNoteId = note ? note.id : null;
     editingOriginalSummary = note ? (note.summary || '') : '';
+    noteAttachBuf = note && Array.isArray(note.attachments) ? note.attachments.slice() : [];
     var groups = courseGroups();
     var selected = '';
     if (note) {
@@ -1221,9 +1325,21 @@ var n = nextClass(now);
       '<div class="field"><label for="n-duration">时长（分钟）</label><input id="n-duration" type="number" min="0" max="300" value="' + esc(note ? note.duration : 45) + '" /></div></div>' +
       '<div class="field"><label for="n-text">课堂内容 / 手写笔记</label><textarea id="n-text" placeholder="把课堂要点写在这里，保存后会自动生成关键词、重点与小测">' + esc(note ? note.text : '') + '</textarea></div>' +
       '<div class="field"><label for="n-summary">摘要（可选，留空由 AI 生成）</label><textarea id="n-summary" style="min-height:72px" placeholder="可手动修改摘要">' + esc(note ? note.summary : '') + '</textarea></div>' +
+      '<div class="field"><label>附件（PPT / 文档 / 图片）</label><div id="noteAttachList" class="attach-list"></div>' +
+      '<label class="mini-btn quiet" style="display:inline-block;margin-top:6px">添加附件<input type="file" id="noteFile" accept=".ppt,.pptx,.doc,.docx,.pdf,.txt,image/*" hidden /></label></div>' +
       '<div class="tip" style="margin-bottom:12px">' + icon('info', 13) + '<span>保存后会重新提取关键词与重点；你手动填写的摘要会保留。识别错的原文可直接在这里改。</span></div>' +
       '<button class="btn btn-primary btn-block" data-action="save-note">' + icon('check', 16) + (note ? '保存修改' : '保存笔记') + '</button>';
     openSheet(note ? '编辑笔记' : '手写笔记', body);
+    renderNoteAttachList();
+  }
+
+  function renderNoteAttachList() {
+    var box = document.getElementById('noteAttachList');
+    if (!box) return;
+    box.innerHTML = noteAttachBuf.length ? noteAttachBuf.map(function (a) {
+      return '<div class="attach-row"><span>' + esc(a.name) + '</span>' +
+        '<button class="mini-btn quiet danger" data-action="del-note-attach" data-id="' + esc(a.id) + '">移除</button></div>';
+    }).join('') : '<div class="muted-text">暂无附件</div>';
   }
 
   function openReviewSheet(courseId) {
@@ -2200,6 +2316,8 @@ var n = nextClass(now);
     var note = {
       courseId: g ? g.id : '',
       courseName: g ? g.name : listenCourseId,
+      semester: Store.activeSemester(),
+      scene: studyScene,
       date: todayISO(nowDate()),
       start: Alarm.timeStr(nowDate()),
       duration: duration,
@@ -2912,6 +3030,44 @@ var n = nextClass(now);
         break;
       }
       case 'ck-today': checkinYm = ''; checkinStatsSheet(); break;
+      case 'set-semester': {
+        Store.setSemester(el.getAttribute('data-value'));
+        listenCourseId = '';
+        noteFilterCourseId = '';
+        render();
+        toast('已切换到 ' + Store.activeSemester());
+        break;
+      }
+      case 'set-scene': {
+        var sc = el.getAttribute('data-value');
+        if (Speech.isRecording() || simulating) { toast('请先结束当前记录'); break; }
+        studyScene = sc;
+        listenCourseId = sc === '上课' ? (courseGroups()[0] ? courseGroups()[0].id : '') : ('scene-' + sc);
+        render();
+        break;
+      }
+      case 'pick-media': { var mEl = document.getElementById('mediaFile'); if (mEl) mEl.click(); break; }
+      case 'play-media': {
+        var mid = el.getAttribute('data-id');
+        idbGet(mid).then(function (blob) {
+          if (!blob) { toast('文件不存在'); return; }
+          var mm = (Store.media() || []).filter(function (x) { return x.id === mid; })[0] || {};
+          var url = URL.createObjectURL(blob);
+          var tag = (blob.type && blob.type.indexOf('video') === 0)
+            ? '<video controls autoplay playsinline src="' + url + '" style="width:100%;border-radius:12px"></video>'
+            : '<audio controls autoplay src="' + url + '" style="width:100%"></audio>';
+          openSheet(mm.name || '播放', tag + '<button class="btn btn-quiet btn-block" style="margin-top:10px" data-action="close-sheet">关闭</button>');
+        }).catch(function () { toast('无法读取文件'); });
+        break;
+      }
+      case 'delete-media': {
+        var did = el.getAttribute('data-id');
+        idbDel(did).catch(function () {});
+        Store.removeMedia(did);
+        render();
+        toast('已删除');
+        break;
+      }
       case 'set-rate': {
         var r = Number(el.getAttribute('data-value'));
         Alarm.setRate(r);
@@ -2983,6 +3139,9 @@ var n = nextClass(now);
           manual: !editingNoteId,
           updatedAt: todayISO(nowDate())
         };
+        var _oldN = editingNoteId ? Store.get().notes.filter(function (x) { return x.id === editingNoteId; })[0] : null;
+        payloadNote.semester = _oldN ? (_oldN.semester || Store.activeSemester()) : Store.activeSemester();
+        payloadNote.attachments = noteAttachBuf.slice();
         if (editingNoteId) {
           var old = Store.get().notes.filter(function (x) { return x.id === editingNoteId; })[0];
           payloadNote.manual = old ? old.manual : false;
@@ -3009,6 +3168,26 @@ var n = nextClass(now);
           toast(addedTasks ? ('笔记已保存，' + addedTasks + ' 项作业已加入待办') : '笔记已保存');
           setTimeout(function () { openNoteSheet(payloadNote.id); }, 200);
         }
+        break;
+      }
+      case 'del-note-attach': {
+        var aid = el.getAttribute('data-id');
+        noteAttachBuf = noteAttachBuf.filter(function (x) { return x.id !== aid; });
+        idbDel(aid).catch(function () {});
+        renderNoteAttachList();
+        break;
+      }
+      case 'open-attachment': {
+        var oid = el.getAttribute('data-id');
+        var oname = el.getAttribute('data-name') || 'attachment';
+        idbGet(oid).then(function (blob) {
+          if (!blob) { toast('附件不存在'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = oname;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }).catch(function () { toast('无法读取附件'); });
         break;
       }
       case 'delete-note':
@@ -3358,6 +3537,26 @@ var n = nextClass(now);
       if (!e.target || !e.target.files || !e.target.files[0]) return;
       if (e.target.id === 'importFile') importTextFile(e.target.files[0]);
       else if (e.target.id === 'importImage') importImageFile(e.target.files[0]);
+      else if (e.target.id === 'mediaFile') {
+        var mf = e.target.files[0];
+        e.target.value = '';
+        var mid2 = 'f' + Date.now() + Math.random().toString(16).slice(2, 6);
+        idbPut(mid2, mf).then(function () {
+          Store.addMedia({ id: mid2, scene: studyScene, name: mf.name, type: mf.type, size: mf.size, date: todayISO(nowDate()) });
+          render();
+          toast('已保存到「' + studyScene + '」');
+        }).catch(function () { toast('保存失败'); });
+      }
+      else if (e.target.id === 'noteFile') {
+        var nf = e.target.files[0];
+        e.target.value = '';
+        var nid = 'a' + Date.now() + Math.random().toString(16).slice(2, 6);
+        idbPut(nid, nf).then(function () {
+          noteAttachBuf.push({ id: nid, name: nf.name, type: nf.type, size: nf.size });
+          renderNoteAttachList();
+          toast('附件已添加');
+        }).catch(function () { toast('附件保存失败'); });
+      }
       else if (e.target.id === 'ai-image' || e.target.id === 'ai-gallery') {
         var aiFile = e.target.files[0];
         e.target.value = '';
