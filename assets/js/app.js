@@ -319,6 +319,39 @@
       '</div>';
   }
 
+  function statBox(label, val) {
+    return '<div class="ck-box"><b>' + esc(val) + '</b><span>' + esc(label) + '</span></div>';
+  }
+
+  function checkinStatsSheet() {
+    var set = {};
+    Store.checkins().forEach(function (k) { set[k] = 1; });
+    var bj = new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var keyOf = function (d) { return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+    var week = 0;
+    for (var i = 0; i < 7; i++) { var d = new Date(bj.getTime()); d.setDate(d.getDate() - i); if (set[keyOf(d)]) week++; }
+    var ym = bj.getFullYear() + '-' + p(bj.getMonth() + 1), yy = String(bj.getFullYear());
+    var month = 0, yearCnt = 0;
+    Store.checkins().forEach(function (k) { if (k.indexOf(ym) === 0) month++; if (k.indexOf(yy) === 0) yearCnt++; });
+    var grid = '';
+    for (var j = 29; j >= 0; j--) {
+      var dd = new Date(bj.getTime()); dd.setDate(dd.getDate() - j);
+      grid += '<span class="ck-cell' + (set[keyOf(dd)] ? ' on' : '') + '" title="' + keyOf(dd) + '"></span>';
+    }
+    var body = '<div class="ck-stats">' +
+      statBox('连续', Store.checkinStreak() + ' 天') +
+      statBox('本周', week + ' 次') +
+      statBox('本月', month + ' 次') +
+      statBox('今年', yearCnt + ' 次') +
+      statBox('总计', Store.checkins().length + ' 次') +
+      '</div>' +
+      '<div class="muted-text" style="margin:10px 0 6px">最近 30 天</div>' +
+      '<div class="ck-grid">' + grid + '</div>' +
+      '<div class="tip" style="margin-top:12px">' + icon('info', 13) + '<span>按北京时间统计，每天计一次。</span></div>';
+    openSheet('打卡统计', body);
+  }
+
   function checkinBlock() {
     var set = {};
     Store.checkins().forEach(function (k) { set[k] = 1; });
@@ -442,7 +475,7 @@
     return '' +
       demoBanner() +
       heroBlock() +
-      sec('每日打卡', '坚持记录') + checkinBlock() +
+      sec('每日打卡', '<span class="link" data-action="checkin-stats">坚持记录 ›</span>') + checkinBlock() +
       '<div class="quick-grid">' +
       '<div class="stat-card"><div class="label">第 ' + w + ' 教学周 · 今日课程</div><div class="value">' + todayCourses.length + '<small>节</small></div><div class="sub">' + (todayCourses.length ? todayCourses[0].start + ' 第一节' : '今天休息') + '</div></div>' +
       '<div class="stat-card"><div class="label">最近考试</div><div class="value">' + (exam ? exam.days : '—') + '<small>' + (exam ? '天' : '') + '</small></div><div class="sub">' + (due.length ? ('待复习 ' + due.length + ' 门') : '复习节奏正常') + '</div></div>' +
@@ -756,35 +789,24 @@
       '<div class="settings-card">' +
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
-      '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div>' +
-      '<div class="s-text"><div class="t">自定义提前量</div><div class="d">1–120 分钟，填了就用它</div></div>' +
-      '<input id="leadCustom" class="num-inline" type="number" min="1" max="120" value="' + esc(String(s.leadMinutes)) + '" />' +
-      '<button class="mini-btn" data-action="save-lead-custom">保存</button></div>' +
+      
       switchRow({ icon: 'bell', title: '振动', desc: '', key: 'vibrate', on: s.vibrate }) +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '只用 AI 语音播报，无背景铃声', key: 'voice', on: s.voice }) +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
+      '<div class="setting-row"><div class="s-icon">' + icon('clock', 17) + '</div>' +
+      '<div class="s-text"><div class="t">时间速度</div><div class="d">默认实时；×60/×300 仅演示用</div></div></div>' +
+      '<div style="padding:0 0 13px"><div class="chip-row">' + rates + '</div></div>' +
       switchRow({ icon: 'moon', title: '深色模式', desc: '晚自习与夜间使用', key: 'themeDark', on: s.theme === 'dark' }) +
+      '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div>' +
+      '<div class="s-text"><div class="t">自定义提前量</div><div class="d">1–120 分钟，填了就用它</div></div>' +
+      '<input id="leadCustom" class="num-inline" type="number" min="1" max="120" value="' + esc(String(s.leadMinutes)) + '" />' +
+      '<button class="mini-btn" data-action="save-lead-custom">保存</button></div>' +
       '</div>' +
 
       (due.length ? sec('待复习课程', due.length + ' 门') + '<div class="settings-card">' + due.map(function (x) {
         return '<div class="setting-row"><div class="s-icon">' + icon('book', 17) + '</div><div class="s-text"><div class="t">' + esc(x.courseName) + '</div><div class="d">' + esc(reviewState(x.courseId).text) + '</div></div><button class="mini-btn" data-action="start-review" data-course-id="' + esc(x.courseId) + '">复习</button></div>';
-      }).join('') + '</div>' : '') +
-
-      sec('演示时钟', '加速验证自动触发') +
-      '<div class="settings-card" style="padding:14px 16px">' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-end">' +
-      '<div><div class="muted-text">当前虚拟时间</div>' +
-      '<div class="clock-lg" id="vClock">' + Alarm.timeStr(Alarm.now()) + '</div>' +
-      '<div class="muted-text" style="margin-top:2px">周' + weekdayName(nowWeekday()) + ' · 第 ' + currentWeek() + ' 周 · ' + todayISO(nowDate()) + '</div></div>' +
-      '<div class="accent-text">' + (Number(s.rate) > 1 ? '演示加速中 ×' + s.rate : '与系统时间同步') + '</div></div>' +
-      '<div class="chip-row" style="margin-top:12px">' + rates + '</div>' +
-      '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button class="btn btn-quiet" style="flex:1" data-action="shift-time" data-minutes="5">' + icon('clock', 14) + '+5 分钟</button>' +
-      '<button class="btn btn-quiet" style="flex:1" data-action="shift-time" data-minutes="10">' + icon('clock', 14) + '+10 分钟</button>' +
-      '<button class="btn btn-secondary" style="flex:1.2" data-action="jump-next">' + icon('bell', 14) + '跳到提醒窗口</button>' +
-      '</div></div>' +
-      '<div class="tip" style="margin-top:12px">' + icon('info', 13) + '<span>演示时选 ×60 或点「跳到提醒窗口」，自律我最棒会在虚拟时间进入课前窗口时自动响铃并语音呼叫。</span></div>';
+      }).join('') + '</div>' : '');
   }
 
   function rhythmData() {
@@ -2869,6 +2891,7 @@ var n = nextClass(now);
         toast('打卡成功，已连续 ' + cst + ' 天');
         break;
       }
+      case 'checkin-stats': checkinStatsSheet(); break;
       case 'set-rate': {
         var r = Number(el.getAttribute('data-value'));
         Alarm.setRate(r);
@@ -3249,12 +3272,19 @@ var n = nextClass(now);
   }
 
   function startStatusClock() {
-    function tickClock() {
-      var el = document.getElementById('statusClock');
-      if (el) el.textContent = Alarm.timeStr(Alarm.now());
+    var last = '';
+    function tick() {
+      var d = new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+      var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+      var s = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+      if (s !== last) {
+        last = s;
+        var el = document.getElementById('statusClock');
+        if (el) el.textContent = s;
+      }
     }
-    tickClock();
-    global.setInterval(tickClock, 1000);
+    tick();
+    global.setInterval(tick, 250);
   }
 
   function init() {
