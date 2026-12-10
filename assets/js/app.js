@@ -710,11 +710,6 @@
     var rates = [1, 60, 300].map(function (r) {
       return '<button class="chip' + (Number(s.rate) === r ? ' is-on' : '') + '" data-action="set-rate" data-value="' + r + '">' + (r === 1 ? '实时' : '×' + r) + '</button>';
     }).join('');
-    var ringDefs = [['chime', '清脆'], ['dingdong', '叮咚'], ['gentle', '温和'], ['urgent', '急促']];
-    var ringChips = ringDefs.map(function (x) {
-      return '<button class="chip' + (String(s.ringtone || 'chime') === x[0] ? ' is-on' : '') +
-        '" data-action="set-ringtone" data-value="' + x[0] + '">' + x[1] + '</button>';
-    }).join('');
     var n = nextClass(nowDate());
     var due = Store.dueReviews();
     return '' +
@@ -737,9 +732,7 @@
       '<div class="settings-card">' +
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
-      '<div class="setting-row"><div class="s-icon">' + icon('bell', 17) + '</div><div class="s-text"><div class="t">铃声样式</div><div class="d">点一下立即试听，并记住你的选择</div></div></div>' +
-      '<div style="padding:0 0 13px"><div class="chip-row">' + ringChips + '</div></div>' +
-      switchRow({ icon: 'bell', title: '铃声', desc: '课前提醒播放所选铃声', key: 'ring', on: s.ring }) +
+      switchRow({ icon: 'bell', title: '铃声', desc: '合成四音铃声，无需音频文件', key: 'ring', on: s.ring }) +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '朗读课程名、倒计时与地点', key: 'voice', on: s.voice }) +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
@@ -2777,12 +2770,6 @@
         break;
       case 'test-alarm': Alarm.test(); break;
       case 'preview-ring': Alarm.previewRing(); break;
-      case 'set-ringtone':
-        Store.setSetting('ringtone', el.getAttribute('data-value'));
-        Alarm.previewRing();
-        render();
-        toast('铃声已更换');
-        break;
       case 'dismiss-alarm': dismissAlarm(); break;
       case 'snooze-alarm': snoozeAlarm(); break;
       case 'request-notify':
