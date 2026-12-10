@@ -105,7 +105,7 @@
       settings: {
         leadMinutes: 20, voice: true, ring: true, notify: true, autoReview: true,
         rate: 1, theme: 'light', onboarded: false, autoBackup: true, ringtoneData: '', vibrate: false,
-        voiceStyle: 'native'
+        voiceStyle: 'native', voiceURI: ''
       },
       courses: [],
       timetables: [{ id: 'tb-1', name: '大一上' }],
