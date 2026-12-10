@@ -1166,6 +1166,13 @@ button { cursor: pointer; border: none; background: none; }
   width: 64px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--card); color: var(--ink); font-size: 13px;
 }
+.ck-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ck-box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.ck-box b { display: block; font-size: 18px; color: var(--accent); }
+.ck-box span { font-size: 11px; color: var(--ink-3); }
+.ck-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.ck-cell { aspect-ratio: 1; border-radius: 4px; background: #e7ebe6; display: block; }
+.ck-cell.on { background: var(--accent); }
 .login-gate .field { text-align: left; }
 .lg-note { font-size: 11px; color: var(--ink-3); margin-top: 12px; line-height: 1.6; }
 .top-avatar, .avatar-lg { overflow: hidden; }
