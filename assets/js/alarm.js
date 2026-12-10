@@ -48,27 +48,12 @@
 
   function playBell(cycles) {
     var s = (Store.settings && Store.settings()) || {};
-    if (s.ringtoneData) {
-      try {
-        var a = new global.Audio(s.ringtoneData);
-        a.volume = 0.9;
-        a.play().catch(function () {});
-        return;
-      } catch (e) { /* fall through to default */ }
-    }
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var t = ctx.currentTime + 0.05;
-    var notes = [880, 1174.66, 987.77, 1318.51];
-    var loops = cycles || 3;
-    for (var c = 0; c < loops; c++) {
-      for (var i = 0; i < notes.length; i++) {
-        tone(ctx, t, notes[i], 0.42, 0.22, i % 2 ? 'triangle' : 'sine');
-        tone(ctx, t, notes[i] / 2, 0.42, 0.1, 'sine');
-        t += 0.34;
-      }
-      t += 0.5;
-    }
+    if (!s.ringtoneData) return;
+    try {
+      var a = new global.Audio(s.ringtoneData);
+      a.volume = 0.9;
+      a.play().catch(function () {});
+    } catch (e) { /* ignore */ }
   }
 
   function speak(text) {
