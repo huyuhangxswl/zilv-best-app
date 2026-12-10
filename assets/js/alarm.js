@@ -175,7 +175,7 @@
     }
     unlock();
     if (settings.voice) setTimeout(function () { speak(text); }, demo ? 300 : 1200);
-    if (demo) notify('课前提醒', text);
+    notify('课前提醒', text);
     Store.bump('alarmCount', 1);
     Store.save();
     if (typeof onAlarm === 'function') onAlarm(course, minutesLeft, text);
