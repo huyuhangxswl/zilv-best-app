@@ -1758,6 +1758,48 @@
     openSheet('开始设置 · 学期信息', body);
   }
 
+  function startCameraCapture(cb) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('当前浏览器不支持相机，请用系统浏览器');
+      return;
+    }
+    toast('请在弹窗中允许相机权限');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      .then(function (stream) {
+        var wrap = document.createElement('div');
+        wrap.className = 'cam-modal';
+        wrap.innerHTML = '<div class="cam-box"><video id="camVideo" autoplay playsinline></video>' +
+          '<div class="cam-bar"><button type="button" class="mini-btn quiet" data-cam="cancel">取消</button>' +
+          '<button type="button" class="btn btn-primary" data-cam="shot">拍照</button></div></div>';
+        document.body.appendChild(wrap);
+        var v = wrap.querySelector('#camVideo');
+        v.srcObject = stream;
+        function close() {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          wrap.remove();
+        }
+        wrap.addEventListener('click', function (ev) {
+          var b = ev.target.closest('[data-cam]');
+          if (!b) return;
+          if (b.getAttribute('data-cam') === 'cancel') { close(); return; }
+          try {
+            var w = v.videoWidth || 640, h = v.videoHeight || 480;
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(v, 0, 0, w, h);
+            var url = cv.toDataURL('image/jpeg', 0.85);
+            close(); cb(url);
+          } catch (e) { close(); toast('拍照失败'); }
+        });
+      })
+      .catch(function (err) {
+        var m = err && err.name;
+        if (m === 'NotAllowedError') toast('你拒绝了相机权限，无法拍摄（可在浏览器设置里重新允许）');
+        else if (m === 'NotFoundError') toast('未检测到摄像头');
+        else toast('无法打开相机');
+      });
+  }
+
   function openProfileForm() {
     var p = Store.get().profile;
     var term = Store.get().term;
@@ -1765,8 +1807,11 @@
       '<div class="pf-avatar-wrap">' +
       '<div class="pf-avatar" id="pfAvatar">' + avatarHTML(p.avatar, p.name) + '</div>' +
       '<div class="pf-avatar-opts" id="pfAvatarOpts"></div>' +
-      '<label class="mini-btn quiet pf-upload">上传头像' +
+      '<div class="pf-actions">' +
+      '<button type="button" class="mini-btn" id="pfCamera">立即拍摄</button>' +
+      '<label class="mini-btn quiet pf-upload">从相册选择' +
       '<input type="file" id="pfAvatarFile" accept="image/*" hidden /></label>' +
+      '</div>' +
       '<input type="hidden" id="p-avatar" value="' + esc(p.avatar || '') + '" />' +
       '</div>' +
       '<div class="field"><label for="p-name">姓名</label>' +
@@ -1785,7 +1830,8 @@
       icon('check', 16) + '保存资料' + '</button>';
     openSheet('编辑资料与学期', body);
 
-    var opts = ['🧑🏻‍🎓', '🦊', '🐼', '🐯', '🐳', '🦉', '🐧', '🐨', '🦁', '🌙'];
+    var opts = ['m1', 'm2', 'm3', 'm4', 'm5', 'f1', 'f2', 'f3', 'f4', 'f5']
+      .map(function (n) { return 'img:assets/icons/avatars/' + n + '.jpg'; });
     function paintProfileAv(cur) {
       var btns = document.querySelectorAll('#pfAvatarOpts .lg-avpick');
       for (var i = 0; i < btns.length; i++) {
@@ -1801,8 +1847,9 @@
     }
     var optsBox = document.getElementById('pfAvatarOpts');
     if (optsBox) {
-      optsBox.innerHTML = opts.map(function (e) {
-        return '<button type="button" class="lg-avpick" data-av="emoji:' + e + '">' + e + '</button>';
+      optsBox.innerHTML = opts.map(function (p) {
+        return '<button type="button" class="lg-avpick" data-av="' + p + '">' +
+          '<img src="' + p.slice(4) + '" alt="" /></button>';
       }).join('');
       optsBox.addEventListener('click', function (ev) {
         var b = ev.target.closest('.lg-avpick');
@@ -1816,6 +1863,8 @@
         if (f) shrinkAvatar(f, setProfileAv);
       });
     }
+    var camBtn = document.getElementById('pfCamera');
+    if (camBtn) camBtn.addEventListener('click', function () { startCameraCapture(setProfileAv); });
     paintProfileAv(p.avatar || '');
   }
 
@@ -3068,6 +3117,7 @@
 
   function avatarHTML(av, fallback) {
     if (av && av.indexOf('data:') === 0) return '<img src="' + av + '" alt="头像" />';
+    if (av && av.indexOf('img:') === 0) return '<img src="' + esc(av.slice(4)) + '" alt="头像" />';
     if (av && av.indexOf('emoji:') === 0) return '<span>' + esc(av.slice(6)) + '</span>';
     return '<span>' + esc(((fallback || '知')).slice(0, 1)) + '</span>';
   }
