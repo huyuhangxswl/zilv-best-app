@@ -733,6 +733,12 @@
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
       switchRow({ icon: 'bell', title: '铃声', desc: '合成四音铃声，无需音频文件', key: 'ring', on: s.ring }) +
+      '<div class="setting-row"><div class="s-icon">' + icon('bell', 17) + '</div>' +
+      '<div class="s-text"><div class="t">自定义铃声（本机音频）</div>' +
+      '<div class="d">' + (s.ringtoneData ? '已选择本机音频铃声' : '选手机里的 mp3/铃声文件（系统铃声需先导出为文件）') + '</div></div>' +
+      (s.ringtoneData ? '<button class="mini-btn quiet" data-action="clear-ringtone-audio">清除</button>' : '') +
+      '<label class="mini-btn">选择<input type="file" id="rtFile" accept="audio/*" hidden /></label></div>' +
+      '<div style="padding:0 0 13px"><button class="mini-btn quiet" data-action="preview-ring">试听当前铃声</button></div>' +
       switchRow({ icon: 'mic', title: '语音呼叫', desc: '朗读课程名、倒计时与地点', key: 'voice', on: s.voice }) +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
@@ -2770,6 +2776,7 @@
         break;
       case 'test-alarm': Alarm.test(); break;
       case 'preview-ring': Alarm.previewRing(); break;
+      case 'clear-ringtone-audio': Store.setSetting('ringtoneData', ''); render(); toast('已恢复默认铃声'); break;
       case 'dismiss-alarm': dismissAlarm(); break;
       case 'snooze-alarm': snoozeAlarm(); break;
       case 'request-notify':
@@ -3240,6 +3247,18 @@
         var aiFile = e.target.files[0];
         e.target.value = '';
         handleAiImage(aiFile);
+      }
+      else if (e.target.id === 'rtFile') {
+        var rf = e.target.files[0];
+        e.target.value = '';
+        if (rf.size > 1200 * 1024) { toast('音频太大了，请选 1.2MB 以内的文件'); return; }
+        var rr = new FileReader();
+        rr.onload = function () {
+          Store.setSetting('ringtoneData', String(rr.result || ''));
+          render();
+          toast('已设为自定义铃声');
+        };
+        rr.readAsDataURL(rf);
       }
       else if (e.target.id === 'importJsonFile') {
         var jr = new FileReader();
