@@ -104,7 +104,8 @@
       term: { start: '2026-08-31', totalWeeks: 18 },
       settings: {
         leadMinutes: 20, voice: true, ring: true, notify: true, autoReview: true,
-        rate: 1, theme: 'light', onboarded: false, autoBackup: true, ringtoneData: '', vibrate: false
+        rate: 1, theme: 'light', onboarded: false, autoBackup: true, ringtoneData: '', vibrate: false,
+        voiceStyle: 'native'
       },
       courses: [],
       timetables: [{ id: 'tb-1', name: '大一上' }],
