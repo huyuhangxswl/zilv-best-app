@@ -697,7 +697,7 @@
     return '' +
       '<div class="setting-row">' +
       '<div class="s-icon">' + icon(opts.icon, 17) + '</div>' +
-      '<div class="s-text"><div class="t">' + esc(opts.title) + '</div><div class="d">' + esc(opts.desc) + '</div></div>' +
+      '<div class="s-text"><div class="t">' + esc(opts.title) + '</div>' + (opts.desc ? '<div class="d">' + esc(opts.desc) + '</div>' : '') + '</div>' +
       (opts.action ? '<button class="mini-btn quiet" data-action="' + esc(opts.action) + '">' + esc(opts.actionText || '设置') + '</button>' : '<div class="switch' + (opts.on ? ' on' : '') + '" data-action="toggle-setting" data-key="' + esc(opts.key) + '" role="switch" aria-checked="' + (opts.on ? 'true' : 'false') + '"></div>') +
       '</div>';
   }
@@ -732,7 +732,7 @@
       '<div class="settings-card">' +
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
-      switchRow({ icon: 'bell', title: '铃声', desc: '合成四音铃声，无需音频文件', key: 'ring', on: s.ring }) +
+      switchRow({ icon: 'bell', title: '铃声', desc: '', key: 'ring', on: s.ring }) +
       '<div class="setting-row"><div class="s-icon">' + icon('bell', 17) + '</div>' +
       '<div class="s-text"><div class="t">自定义铃声（本机音频）</div>' +
       '<div class="d">' + (s.ringtoneData ? '已选择本机音频铃声' : '选手机里的 mp3/铃声文件（系统铃声需先导出为文件）') + '</div></div>' +
@@ -2795,6 +2795,7 @@
         el.setAttribute('aria-checked', on ? 'true' : 'false');
         if (key === 'notify' && on) Alarm.requestNotify();
         if (key === 'voice' && on) Alarm.previewRing();
+        render();
         toast((on ? '已开启 · ' : '已关闭 · ') + ({ ring: '铃声', voice: '语音呼叫', notify: '系统通知', autoReview: '课后自动重温' }[key] || key));
         break;
       }
