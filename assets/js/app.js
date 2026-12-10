@@ -1762,14 +1762,61 @@
     var p = Store.get().profile;
     var term = Store.get().term;
     var body = '' +
-      '<div class="field"><label for="p-name">姓名</label><input id="p-name" value="' + esc(p.name) + '" /></div>' +
-      '<div class="field"><label for="p-school">学校</label><input id="p-school" value="' + esc(p.school) + '" /></div>' +
-      '<div class="field-row"><div class="field"><label for="p-major">专业</label><input id="p-major" value="' + esc(p.major) + '" /></div>' +
-      '<div class="field"><label for="p-grade">年级</label><input id="p-grade" value="' + esc(p.grade) + '" /></div></div>' +
-      '<div class="field-row"><div class="field"><label for="p-start">学期开始</label><input id="p-start" type="date" value="' + esc(term.start) + '" /></div>' +
-      '<div class="field"><label for="p-weeks">总周数</label><input id="p-weeks" type="number" min="8" max="30" value="' + esc(term.totalWeeks) + '" /></div></div>' +
-      '<button class="btn btn-primary btn-block" data-action="save-profile">' + icon('check', 16) + '保存资料' + '</button>';
+      '<div class="pf-avatar-wrap">' +
+      '<div class="pf-avatar" id="pfAvatar">' + avatarHTML(p.avatar, p.name) + '</div>' +
+      '<div class="pf-avatar-opts" id="pfAvatarOpts"></div>' +
+      '<label class="mini-btn quiet pf-upload">上传头像' +
+      '<input type="file" id="pfAvatarFile" accept="image/*" hidden /></label>' +
+      '<input type="hidden" id="p-avatar" value="' + esc(p.avatar || '') + '" />' +
+      '</div>' +
+      '<div class="field"><label for="p-name">姓名</label>' +
+      '<input id="p-name" value="' + esc(p.name) + '" /></div>' +
+      '<div class="field"><label for="p-school">学校</label>' +
+      '<input id="p-school" value="' + esc(p.school) + '" /></div>' +
+      '<div class="field-row"><div class="field"><label for="p-major">专业</label>' +
+      '<input id="p-major" value="' + esc(p.major) + '" /></div>' +
+      '<div class="field"><label for="p-grade">年级</label>' +
+      '<input id="p-grade" value="' + esc(p.grade) + '" /></div></div>' +
+      '<div class="field-row"><div class="field"><label for="p-start">学期开始</label>' +
+      '<input id="p-start" type="date" value="' + esc(term.start) + '" /></div>' +
+      '<div class="field"><label for="p-weeks">总周数</label>' +
+      '<input id="p-weeks" type="number" min="8" max="30" value="' + esc(term.totalWeeks) + '" /></div></div>' +
+      '<button class="btn btn-primary btn-block" data-action="save-profile">' +
+      icon('check', 16) + '保存资料' + '</button>';
     openSheet('编辑资料与学期', body);
+
+    var opts = ['🧑🏻‍🎓', '🦊', '🐼', '🐯', '🐳', '🦉', '🐧', '🐨', '🦁', '🌙'];
+    function paintProfileAv(cur) {
+      var btns = document.querySelectorAll('#pfAvatarOpts .lg-avpick');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('is-on', btns[i].getAttribute('data-av') === cur);
+      }
+    }
+    function setProfileAv(av) {
+      var hid = document.getElementById('p-avatar');
+      if (hid) hid.value = av;
+      var box = document.getElementById('pfAvatar');
+      if (box) box.innerHTML = avatarHTML(av, '');
+      paintProfileAv(av);
+    }
+    var optsBox = document.getElementById('pfAvatarOpts');
+    if (optsBox) {
+      optsBox.innerHTML = opts.map(function (e) {
+        return '<button type="button" class="lg-avpick" data-av="emoji:' + e + '">' + e + '</button>';
+      }).join('');
+      optsBox.addEventListener('click', function (ev) {
+        var b = ev.target.closest('.lg-avpick');
+        if (b) setProfileAv(b.getAttribute('data-av'));
+      });
+    }
+    var pfile = document.getElementById('pfAvatarFile');
+    if (pfile) {
+      pfile.addEventListener('change', function () {
+        var f = pfile.files && pfile.files[0];
+        if (f) shrinkAvatar(f, setProfileAv);
+      });
+    }
+    paintProfileAv(p.avatar || '');
   }
 
   function openTaskForm(courseId) {
@@ -2915,7 +2962,8 @@
           name: document.getElementById('p-name').value.trim() || '同学',
           school: document.getElementById('p-school').value.trim(),
           major: document.getElementById('p-major').value.trim(),
-          grade: document.getElementById('p-grade').value.trim()
+          grade: document.getElementById('p-grade').value.trim(),
+          avatar: (document.getElementById('p-avatar') ? document.getElementById('p-avatar').value : '')
         });
         Store.setTerm(document.getElementById('p-start').value, document.getElementById('p-weeks').value);
         closeSheet();
