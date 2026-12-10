@@ -115,6 +115,7 @@
       tasks: [],
       prep: [],
       fired: [],
+      checkins: [],
       stats: { focusMinutes: 0, reviewCount: 0, alarmCount: 0, noteCount: 0 }
     };
   }
@@ -141,6 +142,7 @@
       out.profile = Object.assign({}, base.profile);
     }
 
+    if (!Array.isArray(out.checkins)) out.checkins = [];
     if (!Array.isArray(out.timetables) || !out.timetables.length) {
       out.timetables = [{ id: 'tb-1', name: '我的课表' }];
     }
@@ -605,6 +607,32 @@
     },
 
     settings: function () { return this.get().settings; },
+    todayKeyBJ: function () {
+      var d = new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+      var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    },
+    checkins: function () { return this.get().checkins || []; },
+    hasCheckedToday: function () { return this.checkins().indexOf(this.todayKeyBJ()) >= 0; },
+    addCheckin: function () {
+      var s = this.get();
+      if (!Array.isArray(s.checkins)) s.checkins = [];
+      var k = this.todayKeyBJ();
+      if (s.checkins.indexOf(k) < 0) { s.checkins.push(k); this.save(); }
+      return this.checkinStreak();
+    },
+    checkinStreak: function () {
+      var set = {};
+      this.checkins().forEach(function (k) { set[k] = 1; });
+      var d = new Date(Date.now() + (480 + new Date().getTimezoneOffset()) * 60000);
+      var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+      var n = 0;
+      for (var i = 0; i < 400; i++) {
+        var key = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        if (set[key]) { n++; d.setDate(d.getDate() - 1); } else break;
+      }
+      return n;
+    },
 
     setSetting: function (key, value) {
       this.get().settings[key] = value;
