@@ -466,6 +466,10 @@ button { cursor: pointer; border: none; background: none; }
 .chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chip:active { transform: scale(0.97); }
 
+.voice-picker { padding: 0 0 14px; }
+.voice-picker .voice-tip { font-size: 10.5px; color: var(--ink-3); margin: 0 2px 9px; }
+.voice-chips .voice-chip { font-size: 12px; }
+
 .note-card {
   padding: 15px 16px; border-radius: 20px; background: var(--card);
   border: 1px solid var(--line); box-shadow: var(--shadow-card); margin-bottom: 10px;
