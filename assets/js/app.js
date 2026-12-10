@@ -902,6 +902,15 @@ var rs = reviewState(n.courseId);
     openSheet('把「自律我最棒」装到手机', body);
   }
 
+  function openBackgroundHelp() {
+    var body = '' +
+      '<div class="tip">' + icon('info', 13) + '<span>「语音播报 / 振动」只在 App 打开、保持前台时生效。退出或锁屏后，网页/安装壳会被系统冻结，无法主动播放语音或振动——这是手机系统的限制。</span></div>' +
+      '<div class="tip" style="margin-top:10px">' + icon('calendar', 13) + '<span>要「退出后也能被提醒」：导出到系统日历。系统会在每节课前按你设置的「提前量」弹通知并响铃/振动，锁屏也有效。</span></div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:12px" data-action="export-ics">' + icon('calendar', 15) + '导出到系统日历</button>' +
+      '<button class="btn btn-quiet btn-block" style="margin-top:8px" data-action="ack-bg-help">我知道了</button>';
+    openSheet('后台/退出提醒说明', body);
+  }
+
   function switchRow(opts) {
     return '' +
       '<div class="setting-row">' +
@@ -951,6 +960,9 @@ var rs = reviewState(n.courseId);
       '<div class="s-text"><div class="t">测试语音播报</div><div class="d">点一下试听；手机需非静音、音量开启</div></div>' +
       '<button class="mini-btn" data-action="test-voice">测试</button></div>' +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
+      '<div class="setting-row"><div class="s-icon">' + icon('info', 17) + '</div>' +
+      '<div class="s-text"><div class="t">后台/退出也能提醒</div><div class="d">网页退出后无法语音；用系统日历按提前量提醒</div></div>' +
+      '<button class="mini-btn" data-action="background-help">说明</button></div>' +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
       switchRow({ icon: 'moon', title: '深色模式', desc: '晚自习与夜间使用', key: 'themeDark', on: s.theme === 'dark' }) +
       
@@ -3034,6 +3046,11 @@ var n = nextClass(now);
         if (key === 'notify' && on) Alarm.requestNotify();
         if (key === 'voice' && on) Alarm.previewRing();
         render();
+        if ((key === 'voice' || key === 'vibrate') && on) {
+          var acked = false;
+          try { acked = localStorage.getItem('zhishi.bgHelpAck') === '1'; } catch (e) {}
+          if (!acked) setTimeout(openBackgroundHelp, 350);
+        }
         toast((on ? '已开启 · ' : '已关闭 · ') + ({ vibrate: '振动', voice: '语音呼叫', notify: '系统通知', autoReview: '课后自动重温' }[key] || key));
         break;
       }
@@ -3323,7 +3340,17 @@ var n = nextClass(now);
         if (rt) copyText(rt, '期末总结已复制'); else toast('暂无可导出的总结');
         break;
       }
-      case 'export-ics': exportICS(); break;
+      case 'background-help': openBackgroundHelp(); break;
+      case 'ack-bg-help':
+        try { localStorage.setItem('zhishi.bgHelpAck', '1'); } catch (e) {}
+        closeSheet();
+        break;
+      case 'export-ics':
+        exportICS();
+        try { localStorage.setItem('zhishi.bgHelpAck', '1'); } catch (e) {}
+        closeSheet();
+        toast('已导出 .ics：请在系统日历中打开并允许通知');
+        break;
       case 'install-app':
         if (deferredPrompt) {
           deferredPrompt.prompt();
