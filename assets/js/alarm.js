@@ -128,7 +128,9 @@
     var settings = Store.settings();
     var text = '同学你好，距离《' + course.name + '》上课还有 ' + minutesLeft +
       ' 分钟，地点在' + course.location + '，请收拾好随身物品，准备出发。';
-    if (settings.ring) playBell(demo ? 2 : 3);
+    if (settings.vibrate && global.navigator && typeof global.navigator.vibrate === 'function') {
+      try { global.navigator.vibrate([220, 120, 220, 120, 400]); } catch (e) {}
+    }
     if (settings.voice) setTimeout(function () { speak(text); }, demo ? 300 : 1200);
     if (demo) notify('课前提醒', text);
     Store.bump('alarmCount', 1);
