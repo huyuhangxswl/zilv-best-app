@@ -712,9 +712,10 @@
     }).join('');
     var n = nextClass(nowDate());
     var due = Store.dueReviews();
+    var modeBadge = s.voice ? (s.vibrate ? '语音 + 振动' : '仅语音播报') : (s.vibrate ? '仅振动' : '静音提醒');
     return '' +
       '<div class="hero" style="padding:18px 18px 16px">' +
-      '<div class="hero-top"><span class="hero-label">CLASS CALL</span><span class="hero-badge">' + (s.ring ? '铃声已开' : '铃声已关') + '</span></div>' +
+      '<div class="hero-top"><span class="hero-label">CLASS CALL</span><span class="hero-badge">' + modeBadge + '</span></div>' +
       '<h3>课前自动呼叫</h3>' +
       '<div class="hero-meta"><span>' + icon('bell', 13) + '按每门课提前量</span><span>' + icon('calendar', 13) + '只在本周有课时触发</span></div>' +
       '<div class="hero-actions" style="margin-top:16px"><button class="btn btn-light btn-block" data-action="test-alarm">' + icon('bell', 16) + '立即体验一次课前呼叫</button></div>' +
@@ -732,14 +733,8 @@
       '<div class="settings-card">' +
       '<div class="setting-row"><div class="s-icon">' + icon('timer', 17) + '</div><div class="s-text"><div class="t">默认提前量</div><div class="d">可在每门课程里单独覆盖</div></div></div>' +
       '<div style="padding:0 0 13px"><div class="chip-row">' + leadChips + '</div></div>' +
-      switchRow({ icon: 'bell', title: '铃声', desc: '', key: 'ring', on: s.ring }) +
-      '<div class="setting-row"><div class="s-icon">' + icon('bell', 17) + '</div>' +
-      '<div class="s-text"><div class="t">自定义铃声（本机音频）</div>' +
-      '<div class="d">' + (s.ringtoneData ? '已选择本机音频铃声' : '未选择则不响铃；点「选择」挑手机里的 mp3/铃声文件') + '</div></div>' +
-      (s.ringtoneData ? '<button class="mini-btn quiet" data-action="clear-ringtone-audio">清除</button>' : '') +
-      '<label class="mini-btn">选择<input type="file" id="rtFile" accept="audio/*" hidden /></label></div>' +
-      '<div style="padding:0 0 13px"><button class="mini-btn quiet" data-action="preview-ring">试听当前铃声</button></div>' +
-      switchRow({ icon: 'mic', title: '语音呼叫', desc: '朗读课程名、倒计时与地点', key: 'voice', on: s.voice }) +
+      switchRow({ icon: 'bell', title: '振动', desc: '', key: 'vibrate', on: s.vibrate }) +
+      switchRow({ icon: 'mic', title: '语音呼叫', desc: '只用 AI 语音播报，无背景铃声', key: 'voice', on: s.voice }) +
       switchRow({ icon: 'info', title: '系统通知', desc: '切到后台时用系统通知提醒', key: 'notify', on: s.notify }) +
       switchRow({ icon: 'spark', title: '课后自动重温', desc: '听讲结束后立即生成重温卡', key: 'autoReview', on: s.autoReview }) +
       switchRow({ icon: 'moon', title: '深色模式', desc: '晚自习与夜间使用', key: 'themeDark', on: s.theme === 'dark' }) +
@@ -2810,7 +2805,7 @@
         if (key === 'notify' && on) Alarm.requestNotify();
         if (key === 'voice' && on) Alarm.previewRing();
         render();
-        toast((on ? '已开启 · ' : '已关闭 · ') + ({ ring: '铃声', voice: '语音呼叫', notify: '系统通知', autoReview: '课后自动重温' }[key] || key));
+        toast((on ? '已开启 · ' : '已关闭 · ') + ({ vibrate: '振动', voice: '语音呼叫', notify: '系统通知', autoReview: '课后自动重温' }[key] || key));
         break;
       }
       case 'toggle-theme': {
