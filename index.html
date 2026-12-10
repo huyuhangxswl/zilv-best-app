@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="theme-color" content="#f8f8f4" />
+  <title>自律我最棒！ · 校园学习节律助手</title>
+  <meta name="description" content="根据课程表与考试表自动安排课前呼叫、课堂听取、课后重温、课前复习与期末总结的校园学习助手。" />
+  <link rel="stylesheet" href="assets/css/app.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e7c66'/%3E%3Cpath d='M16 8v8l5 3' stroke='%23eafaf4' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="自律我最棒！" />
+  <meta name="format-detection" content="telephone=no" />
+</head>
+<body>
+  <div class="stage">
+    <aside class="brand-aside">
+      <div class="brand-mark"><span class="dot"></span>自律我最棒！ · 2026</div>
+      <h1>让每一节课<br />都<em>准时发生</em>。</h1>
+      <p>自律我最棒读取你的课程表与考试表，自动完成课前呼叫、课堂听取、课后重温、课前复习与期末总结，把一学期拆成可执行的节奏。</p>
+      <div class="brand-points">
+        <div><i>1</i><span>课前 20 分钟铃声 + 语音呼叫，按真实课表触发</span></div>
+        <div><i>2</i><span>课堂实时转写，结束时自动生成重温卡与复习测验</span></div>
+        <div><i>3</i><span>期末按课程汇总重点、考频与倒计时复习计划</span></div>
+      </div>
+      <div class="side-note">
+        校园学习与服务赛道作品 · 纯前端零依赖 · 数据仅保存在本机浏览器。右侧为可交互演示，建议使用 Chrome / Edge 体验语音与通知。
+      </div>
+    </aside>
+
+    <div class="phone">
+      <div class="statusbar">
+        <span class="clock" id="statusClock">--:--</span>
+        <span class="status-right">
+          <span class="live-dot"></span>
+          <span id="statusRate">实时</span>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="8" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="12" y="0" width="3" height="11" rx="1" fill="currentColor" opacity="0.45"/></svg>
+          <svg width="22" height="11" viewBox="0 0 22 11" fill="none" aria-hidden="true"><rect x="0.5" y="0.5" width="18" height="10" rx="3" stroke="currentColor" opacity="0.45"/><rect x="2" y="2" width="13" height="7" rx="1.6" fill="currentColor"/><path d="M20 4v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/></svg>
+        </span>
+      </div>
+
+      <header class="topbar">
+        <div class="title-block">
+          <span class="eyebrow" id="topEyebrow">TODAY</span>
+          <h2 id="topTitle">今天</h2>
+        </div>
+        <div class="top-avatar" id="topAvatar">知</div>
+      </header>
+
+      <main class="view enter" id="view"></main>
+
+      <button class="fab" id="mainFab" data-action="open-add-course" aria-label="添加课程">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+
+      <nav class="tabbar" id="tabbar">
+        <button data-tab="today" class="is-on" aria-label="今日">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>
+          <span>今日</span><span class="tab-dot"></span>
+        </button>
+        <button data-tab="schedule" aria-label="课表">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 9.5h16M9 3v4M15 3v4"/><path d="M8.5 13h2M13.5 13h2M8.5 16.5h2M13.5 16.5h2"/></svg>
+          <span>课表</span><span class="tab-dot"></span>
+        </button>
+        <button data-tab="study" aria-label="学习">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5c2.5-1 5-1 8 .5 3-1.5 5.5-1.5 8-.5V19c-2.5-1-5-1-8 .5-3-1.5-5.5-1.5-8-.5z"/><path d="M12 7v12.5"/></svg>
+          <span>学习</span><span class="tab-dot"></span>
+        </button>
+        <button data-tab="alarm" aria-label="提醒">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg>
+          <span>提醒</span><span class="tab-dot"></span>
+        </button>
+        <button data-tab="me" aria-label="我的">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>
+          <span>我的</span><span class="tab-dot"></span>
+        </button>
+      </nav>
+      <button class="ai-fab" id="aiFab" type="button" aria-label="AI 助手"><span>AI</span></button>
+
+      <div class="login-gate" id="loginGate">
+        <div class="lg-card">
+          <div class="lg-logo">自</div>
+          <h2>欢迎使用「自律我最棒」</h2>
+          <p class="lg-sub">先设置昵称和头像，进入你的学习空间</p>
+          <div class="lg-avatar" id="lgAvatar">知</div>
+          <div class="lg-avatar-list" id="lgAvatarList"></div>
+          <label class="mini-btn lg-upload">上传头像<input type="file" id="lgAvatarFile" accept="image/*" hidden /></label>
+          <div class="field"><label for="lgName">昵称</label><input id="lgName" maxlength="14" placeholder="给自己起个名字" /></div>
+          <button class="btn btn-primary btn-block" id="lgEnter">进入</button>
+          <div class="lg-note">本机登录 · 头像和昵称只保存在你的设备，不会上传<br>微信 / QQ 登录暂未开通</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-mask" id="sheetMask" data-action="close-sheet"></div>
+  <div class="sheet" id="sheet" aria-hidden="true"></div>
+
+  <div class="alarm-layer" id="alarmLayer">
+    <div class="alarm-card">
+      <div class="alarm-rings">
+        <span></span><span></span><span></span>
+        <div class="bell">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg>
+        </div>
+      </div>
+      <div class="a-kicker">课前提醒 · Class Call</div>
+      <h3 id="alarmCourse">课程</h3>
+      <div class="a-meta" id="alarmMeta">地点</div>
+      <div class="a-count"><span id="alarmMinutes">20</span><small>分钟后上课</small></div>
+      <div class="a-script" id="alarmScript">语音播报</div>
+      <div class="a-actions">
+        <button class="btn btn-light" data-action="dismiss-alarm">准备出发</button>
+        <button class="btn btn-ghost-light" data-action="snooze-alarm">再等 5 分钟</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ocr.js"></script>
+  <script src="assets/js/ai.js"></script>
+  <script src="assets/js/qwen.js"></script>
+  <script src="assets/js/alarm.js"></script>
+  <script src="assets/js/speech.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
