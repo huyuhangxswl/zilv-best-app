@@ -269,7 +269,13 @@
     };
     var m = map[tab] || map.today;
     document.getElementById('topEyebrow').textContent = m[0];
-    document.getElementById('topTitle').innerHTML = esc(m[1]) + '<small>' + esc(m[2]) + '</small>';
+    if (tab === 'today') {
+      var metaToday = '月' + (nowDate().getMonth() + 1) + '日 · 周' + weekdayName(nowWeekday()) +
+        ' · <span id="topClock">' + Alarm.timeStr(nowDate()) + '</span> · 第' + w + '周';
+      document.getElementById('topTitle').innerHTML = esc(m[1]) + '<small>' + metaToday + '</small>';
+    } else {
+      document.getElementById('topTitle').innerHTML = esc(m[1]) + '<small>' + esc(m[2]) + '</small>';
+    }
     var _p = Store.get().profile;
     var _av = document.getElementById('topAvatar');
     if (_av) _av.innerHTML = avatarHTML(_p.avatar, _p.name);
@@ -3674,6 +3680,8 @@ var n = nextClass(now);
         last = s;
         var el = document.getElementById('statusClock');
         if (el) el.textContent = s;
+        var tc = document.getElementById('topClock');
+        if (tc) tc.textContent = s;
       }
     }
     tick();
