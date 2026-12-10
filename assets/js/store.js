@@ -107,8 +107,11 @@
         rate: 1, theme: 'light', onboarded: false, autoBackup: true, ringtoneData: '', vibrate: false
       },
       courses: [],
-      timetables: [{ id: 'tb-1', name: '我的课表' }],
+      timetables: [{ id: 'tb-1', name: '大一上' }],
       activeTimetableId: 'tb-1',
+      semesters: ['大一上', '大一下', '大二上', '大二下', '大三上', '大三下', '大四上', '大四下'],
+      activeSemester: '大一上',
+      media: [],
       exams: [],
       notes: [],
       reviews: [],
@@ -187,6 +190,16 @@
     out.tasks.forEach(function (t) {
       if (!t.courseId && byName[t.courseName]) t.courseId = byName[t.courseName];
     });
+
+    if (!Array.isArray(out.semesters) || !out.semesters.length) out.semesters = base.semesters.slice();
+    if (!out.activeSemester || out.semesters.indexOf(out.activeSemester) < 0) out.activeSemester = out.semesters[0];
+    if (!Array.isArray(out.media)) out.media = [];
+    out.notes = (out.notes || []).map(function (n) { if (!n.semester) n.semester = out.activeSemester; return n; });
+    var curT = out.timetables.filter(function (t) { return t.id === out.activeTimetableId; })[0] || out.timetables[0];
+    var semT = out.timetables.filter(function (t) { return t.name === out.activeSemester; })[0];
+    if (!semT && curT) { curT.name = out.activeSemester; semT = curT; }
+    if (!semT) { semT = { id: 'tb-' + Date.now(), name: out.activeSemester }; out.timetables.push(semT); }
+    out.activeTimetableId = semT.id;
 
     return out;
   }
@@ -370,6 +383,32 @@
       return s.courses;
     },
 
+    semesters: function () { return this.get().semesters; },
+    activeSemester: function () { return this.get().activeSemester; },
+    setSemester: function (name) {
+      var s = this.get();
+      if (s.semesters.indexOf(name) < 0) s.semesters.push(name);
+      s.activeSemester = name;
+      var t = s.timetables.filter(function (x) { return x.name === name; })[0];
+      if (!t) { t = { id: uid('tb'), name: name }; s.timetables.push(t); }
+      s.activeTimetableId = t.id;
+      this.save();
+      return name;
+    },
+    media: function () { return this.get().media || []; },
+    addMedia: function (m) {
+      var s = this.get();
+      if (!Array.isArray(s.media)) s.media = [];
+      s.media.unshift(m);
+      this.save();
+      return m;
+    },
+    removeMedia: function (id) {
+      var s = this.get();
+      s.media = (s.media || []).filter(function (x) { return x.id !== id; });
+      this.save();
+    },
+
     removeCourse: function (id) {
       var s = this.get();
       s.courses = s.courses.filter(function (c) { return c.id !== id; });
@@ -456,6 +495,7 @@
       var s = this.get();
       note.id = note.id || uid('n');
       note.updatedAt = toISO(new Date());
+      if (!note.semester) note.semester = s.activeSemester;
       if (!note.courseId) {
         var matched = s.courses.filter(function (c) { return c.name === note.courseName; })[0];
         if (matched) note.courseId = matched.id;
