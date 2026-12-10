@@ -46,19 +46,37 @@
     osc.stop(when + dur + 0.05);
   }
 
+  var RINGTONES = {
+    chime: {
+      notes: [[880, 0.42, 0.34, 0.22, 'sine'], [1174.66, 0.42, 0.34, 0.22, 'triangle'],
+        [987.77, 0.42, 0.34, 0.22, 'sine'], [1318.51, 0.42, 0.34, 0.22, 'triangle']], gap: 0.5
+    },
+    dingdong: { notes: [[1318.51, 0.55, 0.55, 0.2, 'sine'], [987.77, 0.65, 0.2, 0.2, 'sine']], gap: 0.6 },
+    gentle: {
+      notes: [[523.25, 0.7, 0.5, 0.14, 'sine'], [659.25, 0.7, 0.5, 0.14, 'sine'],
+        [783.99, 0.8, 0.2, 0.14, 'sine']], gap: 0.8
+    },
+    urgent: {
+      notes: [[1046.5, 0.16, 0.18, 0.24, 'square'], [1046.5, 0.16, 0.18, 0.24, 'square'],
+        [1318.51, 0.16, 0.18, 0.24, 'square'], [1318.51, 0.16, 0.18, 0.24, 'square']], gap: 0.25
+    }
+  };
+
   function playBell(cycles) {
     var ctx = ensureAudio();
     if (!ctx) return;
+    var key = (Store.settings && Store.settings().ringtone) || 'chime';
+    var pat = RINGTONES[key] || RINGTONES.chime;
     var t = ctx.currentTime + 0.05;
-    var notes = [880, 1174.66, 987.77, 1318.51];
     var loops = cycles || 3;
     for (var c = 0; c < loops; c++) {
-      for (var i = 0; i < notes.length; i++) {
-        tone(ctx, t, notes[i], 0.42, 0.22, i % 2 ? 'triangle' : 'sine');
-        tone(ctx, t, notes[i] / 2, 0.42, 0.1, 'sine');
-        t += 0.34;
+      for (var i = 0; i < pat.notes.length; i++) {
+        var n = pat.notes[i];
+        tone(ctx, t, n[0], n[1], n[3], n[4]);
+        tone(ctx, t, n[0] / 2, n[1], n[3] * 0.45, 'sine');
+        t += n[2];
       }
-      t += 0.5;
+      t += pat.gap;
     }
   }
 
