@@ -1462,7 +1462,7 @@ var n = nextClass(now);
       '<div class="field"><label for="n-course">课程</label><select id="n-course">' + (options || '<option value="">暂无课程</option>') + '</select></div>' +
       '<div class="field-row"><div class="field"><label for="n-date">日期</label><input id="n-date" type="date" value="' + esc(note ? note.date : todayISO(nowDate())) + '" /></div>' +
       '<div class="field"><label for="n-duration">时长（分钟）</label><input id="n-duration" type="number" min="0" max="300" value="' + esc(note ? note.duration : 45) + '" /></div></div>' +
-      '<div class="field"><label for="n-text">课堂内容 / 手写笔记</label><textarea id="n-text" placeholder="把课堂要点写在这里，保存后会自动生成关键词、重点与小测">' + esc(note ? note.text : '') + '</textarea></div>' +
+      '<div class="field"><label for="n-text">课堂内容 / 手写笔记（可选，留空也能保存）</label><textarea id="n-text" placeholder="把课堂要点写在这里，保存后会自动生成关键词、重点与小测（可留空）">' + esc(note ? note.text : '') + '</textarea></div>' +
       '<div class="field"><label for="n-summary">摘要（可选，留空由 AI 生成）</label><textarea id="n-summary" style="min-height:72px" placeholder="可手动修改摘要">' + esc(note ? note.summary : '') + '</textarea></div>' +
       '<div class="field"><label>附件（PPT / 文档 / 图片）</label><div id="noteAttachList" class="attach-list"></div>' +
       '<label class="mini-btn quiet" style="display:inline-block;margin-top:6px">添加附件<input type="file" id="noteFile" accept=".ppt,.pptx,.doc,.docx,.pdf,.txt,image/*" hidden /></label></div>' +
@@ -3310,7 +3310,7 @@ var n = nextClass(now);
         var g2 = groupById(courseSel);
         var bodyText = document.getElementById('n-text').value.trim();
         var summaryText = document.getElementById('n-summary').value.trim();
-        if (!g2 || !bodyText) { toast('请选择课程并填写内容'); break; }
+        if (!g2) { toast('请选择课程'); break; }
         var payloadNote = {
           courseId: g2.id, courseName: g2.name,
           date: document.getElementById('n-date').value || todayISO(nowDate()),
