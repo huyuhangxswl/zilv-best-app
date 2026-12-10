@@ -735,7 +735,7 @@
       switchRow({ icon: 'bell', title: '铃声', desc: '', key: 'ring', on: s.ring }) +
       '<div class="setting-row"><div class="s-icon">' + icon('bell', 17) + '</div>' +
       '<div class="s-text"><div class="t">自定义铃声（本机音频）</div>' +
-      '<div class="d">' + (s.ringtoneData ? '已选择本机音频铃声' : '选手机里的 mp3/铃声文件（系统铃声需先导出为文件）') + '</div></div>' +
+      '<div class="d">' + (s.ringtoneData ? '已选择本机音频铃声' : '未选择则不响铃；点「选择」挑手机里的 mp3/铃声文件') + '</div></div>' +
       (s.ringtoneData ? '<button class="mini-btn quiet" data-action="clear-ringtone-audio">清除</button>' : '') +
       '<label class="mini-btn">选择<input type="file" id="rtFile" accept="audio/*" hidden /></label></div>' +
       '<div style="padding:0 0 13px"><button class="mini-btn quiet" data-action="preview-ring">试听当前铃声</button></div>' +
@@ -2786,7 +2786,10 @@
         }
         break;
       case 'test-alarm': Alarm.test(); break;
-      case 'preview-ring': Alarm.previewRing(); break;
+      case 'preview-ring':
+        if (!Store.settings().ringtoneData) { toast('还没有选择铃声，请先在下方选择本机音频'); break; }
+        Alarm.previewRing();
+        break;
       case 'clear-ringtone-audio': Store.setSetting('ringtoneData', ''); render(); toast('已恢复默认铃声'); break;
       case 'dismiss-alarm': dismissAlarm(); break;
       case 'snooze-alarm': snoozeAlarm(); break;
