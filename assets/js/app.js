@@ -854,6 +854,54 @@ var rs = reviewState(n.courseId);
       '</div>' + body;
   }
 
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isStandaloneMode() {
+    return (navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  }
+  function isWeChatBrowser() {
+    return /MicroMessenger/i.test(navigator.userAgent);
+  }
+  function openInstallGuide() {
+    if (isStandaloneMode()) {
+      openSheet('已安装',
+        '<div class="tip">' + icon('check', 13) + '<span>你已经把「自律我最棒」装到主屏幕了，直接点桌面图标即可全屏打开。</span></div>' +
+        '<button class="btn btn-primary btn-block" data-action="close-sheet">好的</button>');
+      return;
+    }
+    var body = '';
+    if (isWeChatBrowser()) {
+      body = '<div class="step-list">' +
+        '<div class="step"><b>1</b><span>点右上角「···」，选「在浏览器打开」</span></div>' +
+        '<div class="step"><b>2</b><span>选择 Safari 打开本页</span></div>' +
+        '<div class="step"><b>3</b><span>点 Safari 底部「分享」，选「添加到主屏幕」→「添加」</span></div>' +
+        '</div>';
+    } else if (isIOSDevice()) {
+      body = '<div class="step-list">' +
+        '<div class="step"><b>1</b><span>点 Safari 底部中间的「分享」按钮（方框向上箭头）</span></div>' +
+        '<div class="step"><b>2</b><span>在弹出的菜单里选「添加到主屏幕」</span></div>' +
+        '<div class="step"><b>3</b><span>确认名称后点右上角「添加」</span></div>' +
+        '</div>';
+    } else if (/Android/i.test(navigator.userAgent)) {
+      body = '<div class="step-list">' +
+        '<div class="step"><b>1</b><span>用 Chrome 打开本页，点右上角「⋮」</span></div>' +
+        '<div class="step"><b>2</b><span>选「安装应用」或「添加到主屏幕」</span></div>' +
+        '</div>' +
+        '<a class="btn btn-secondary btn-block" style="margin-top:10px" href="zilv-best-v1.10.5.apk" download>下载安卓 APK</a>';
+    } else {
+      body = '<div class="step-list">' +
+        '<div class="step"><b>1</b><span>用 Chrome / Edge 打开本页</span></div>' +
+        '<div class="step"><b>2</b><span>点地址栏右侧的安装图标，或菜单里的「安装应用」</span></div>' +
+        '</div>';
+    }
+    body += '<div class="tip" style="margin-top:12px">' + icon('info', 13) +
+      '<span>安装后会像 App 一样全屏打开，课表与笔记离线也能看。</span></div>' +
+      '<button class="btn btn-quiet btn-block" style="margin-top:8px" data-action="copy-link">' + icon('link', 15) + '复制本页链接</button>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:8px" data-action="close-sheet">知道了</button>';
+    openSheet('把「自律我最棒」装到手机', body);
+  }
+
   function switchRow(opts) {
     return '' +
       '<div class="setting-row">' +
@@ -3269,8 +3317,11 @@ var n = nextClass(now);
           });
           deferredPrompt = null;
         } else {
-          toast('请用浏览器菜单「添加到主屏幕」；iPhone 用 Safari 分享菜单');
+          openInstallGuide();
         }
+        break;
+      case 'copy-link':
+        copyText(location.href, '链接已复制，粘贴到手机浏览器打开即可');
         break;
       case 'select-day':
         selectedDay = Number(el.getAttribute('data-day'));
