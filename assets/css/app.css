@@ -1241,3 +1241,9 @@ button { cursor: pointer; border: none; background: none; }
 .after-link-row { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
 .after-copy { flex: none; font-size: 12px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
 .lecture-more-btn { font-size: 12px; padding: 7px 12px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; color: var(--ink-2); align-self: center; }
+.perm-list { display: flex; flex-direction: column; gap: 10px; }
+.perm-item { display: flex; gap: 10px; align-items: flex-start; }
+.perm-ico { font-size: 20px; line-height: 1.2; flex: none; width: 26px; text-align: center; }
+.perm-body { flex: 1; }
+.perm-t { font-size: 13px; font-weight: 600; }
+.perm-d { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.5; }
