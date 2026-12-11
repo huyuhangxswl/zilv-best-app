@@ -1235,3 +1235,8 @@ button { cursor: pointer; border: none; background: none; }
 .after-hero .kicker { font-size: 10px; letter-spacing: .14em; color: var(--ink-3); }
 .after-hero h3 { margin: 4px 0 6px; font-size: 18px; }
 .after-hero p { font-size: 12.5px; color: var(--ink-3); margin: 0 0 6px; line-height: 1.6; }
+.lecture-toggle { cursor: pointer; }
+.lecture-copy { font-size: 11px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-3); }
+.lecture-hint { font-size: 11px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+.after-link-row { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
+.after-copy { flex: none; font-size: 12px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
