@@ -573,6 +573,111 @@
       '</div></div>';
   }
 
+  var LECTURE_MAP = [
+    { keys: ['高等数学', '高数', '微积分'], recs: [{ blogger: '宋浩老师', kw: '宋浩 高等数学' }, { blogger: '框框老师', kw: '框框 高等数学' }] },
+    { keys: ['线性代数', '线代'], recs: [{ blogger: '宋浩老师', kw: '宋浩 线性代数' }, { blogger: '李永乐', kw: '李永乐 线性代数' }] },
+    { keys: ['概率论', '数理统计'], recs: [{ blogger: '宋浩老师', kw: '宋浩 概率论与数理统计' }] },
+    { keys: ['数学分析'], recs: [{ blogger: '宋浩老师', kw: '宋浩 数学分析' }] },
+    { keys: ['大学物理', '大物', '普通物理'], recs: [{ blogger: '大学物理系统课', kw: '大学物理 系统课' }, { blogger: '李永乐老师', kw: '李永乐 大学物理' }] },
+    { keys: ['大学化学', '无机化学', '有机化学', '物理化学'], recs: [{ blogger: '大学化学系统课', kw: '大学化学 系统课' }] },
+    { keys: ['大学英语', '综合英语', '英语'], recs: [{ blogger: '田静', kw: '田静 英语语法' }, { blogger: '刘晓艳', kw: '刘晓艳 英语' }] },
+    { keys: ['c语言', 'c 语言', '程序设计基础', '程序设计'], recs: [{ blogger: '翁恺', kw: '翁恺 C语言' }, { blogger: '比特教育', kw: '比特 C语言' }] },
+    { keys: ['c++', 'c＋＋'], recs: [{ blogger: '黑马程序员', kw: '黑马 C++' }] },
+    { keys: ['java'], recs: [{ blogger: '黑马程序员', kw: '黑马 Java' }, { blogger: '尚硅谷', kw: '尚硅谷 Java' }] },
+    { keys: ['python'], recs: [{ blogger: '黑马程序员', kw: '黑马 Python' }, { blogger: '小甲鱼', kw: '小甲鱼 Python' }] },
+    { keys: ['数据结构'], recs: [{ blogger: '王道', kw: '王道 数据结构' }, { blogger: '郝斌', kw: '郝斌 数据结构' }, { blogger: '王卓', kw: '王卓 数据结构' }] },
+    { keys: ['计算机组成', '计组', '组成原理'], recs: [{ blogger: '王道', kw: '王道 计算机组成原理' }] },
+    { keys: ['操作系统'], recs: [{ blogger: '王道', kw: '王道 操作系统' }] },
+    { keys: ['计算机网络', '计网'], recs: [{ blogger: '王道', kw: '王道 计算机网络' }, { blogger: '湖科大教书匠', kw: '湖科大教书匠 计算机网络' }] },
+    { keys: ['离散数学'], recs: [{ blogger: '刘超', kw: '刘超 离散数学' }, { blogger: '屈婉玲', kw: '屈婉玲 离散数学' }] },
+    { keys: ['数据库'], recs: [{ blogger: '尚硅谷', kw: '尚硅谷 MySQL' }, { blogger: '黑马程序员', kw: '黑马 MySQL' }] },
+    { keys: ['前端', 'web', '网页', 'html'], recs: [{ blogger: '黑马程序员', kw: '黑马 前端' }, { blogger: '尚硅谷', kw: '尚硅谷 前端' }] },
+    { keys: ['马克思主义', '马原', '毛概', '毛泽东思想', '思想道德', '史纲', '近现代史', '形势与政策', '大学政治'], recs: [{ blogger: '徐涛', kw: '徐涛 考研政治' }, { blogger: '腿姐', kw: '腿姐 政治' }] },
+    { keys: ['微观经济', '宏观经济学', '经济学', '西方经济'], recs: [{ blogger: '经济学系统课', kw: '西方经济学 系统课' }] },
+    { keys: ['管理学'], recs: [{ blogger: '管理学系统课', kw: '管理学 系统课' }] },
+    { keys: ['电路', '电工'], recs: [{ blogger: '电路系统课', kw: '电路 大学 教程' }] },
+    { keys: ['模拟电子', '模电'], recs: [{ blogger: '模电系统课', kw: '模拟电子技术 教程' }] },
+    { keys: ['数字电子', '数电'], recs: [{ blogger: '数电系统课', kw: '数字电子技术 教程' }] },
+    { keys: ['材料力学', '理论力学', '工程力学'], recs: [{ blogger: '力学系统课', kw: '材料力学 教程' }] },
+    { keys: ['工程制图', '机械制图'], recs: [{ blogger: '工程制图', kw: '工程制图 教程' }] },
+    { keys: ['运筹学'], recs: [{ blogger: '运筹学系统课', kw: '运筹学 教程' }] }
+  ];
+
+  function lectureRecsFor(courseName) {
+    var name = String(courseName || '').toLowerCase();
+    var recs = null;
+    for (var i = 0; i < LECTURE_MAP.length; i++) {
+      var m = LECTURE_MAP[i];
+      for (var j = 0; j < m.keys.length; j++) {
+        if (name.indexOf(m.keys[j].toLowerCase()) >= 0) { recs = m.recs; break; }
+      }
+      if (recs) break;
+    }
+    if (!recs || !recs.length) recs = [{ blogger: 'B站搜索「' + courseName + '」', kw: courseName + ' 大学 教程' }];
+    return recs.map(function (r) {
+      return { blogger: r.blogger, url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(r.kw) };
+    });
+  }
+
+  function lectureBlockHTML() {
+    var all = (Store.activeCourses ? Store.activeCourses() : []) || [];
+    var seen = {}; var rows = [];
+    all.forEach(function (c) {
+      var name = c && c.name ? c.name : '';
+      if (!name || seen[name]) return;
+      seen[name] = 1;
+      var rs = lectureRecsFor(name);
+      var links = rs.map(function (r) {
+        return '<a class="lecture-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.blogger) + '</a>';
+      }).join('');
+      rows.push('<div class="lecture-row"><div class="lecture-name">' + esc(name) + '</div><div class="lecture-links">' + links + '</div></div>');
+    });
+    if (!rows.length) return '';
+    return '<div class="section-head"><h3>课程讲解博主</h3><span class="muted-text">课后随时去看</span></div>' +
+      '<div class="lecture-list">' + rows.join('') + '</div>';
+  }
+
+  var afterClassShown = {};
+  function loadAfterClassShown() {
+    try { var raw = localStorage.getItem('zl_afterClass'); if (raw) afterClassShown = JSON.parse(raw) || {}; } catch (e) { afterClassShown = {}; }
+    var today = todayISO(nowDate());
+    Object.keys(afterClassShown).forEach(function (k) { if (k !== today) delete afterClassShown[k]; });
+  }
+  function saveAfterClassShown() { try { localStorage.setItem('zl_afterClass', JSON.stringify(afterClassShown)); } catch (e) {} }
+
+  function showAfterClassRec(c) {
+    var rs = lectureRecsFor(c.name);
+    var links = rs.map(function (r) {
+      return '<a class="btn btn-secondary btn-block" style="margin-top:8px" href="' + esc(r.url) + '" target="_blank" rel="noopener">去看 · ' + esc(r.blogger) + '</a>';
+    }).join('');
+    openSheet('下课啦 · 去看讲解',
+      '<div class="after-hero"><div class="kicker">AFTER CLASS</div><h3>' + esc(c.name) + '</h3>' +
+      '<p>这节课刚下课，去 B 站跟着博主再巩固一下：</p></div>' + links +
+      '<button class="btn btn-quiet btn-block" style="margin-top:12px" data-action="close-sheet">知道了</button>');
+  }
+
+  function checkAfterClass() {
+    try {
+      var sheet = document.getElementById('sheet');
+      if (sheet && sheet.classList.contains('open')) return;
+      var now = nowDate();
+      var today = todayISO(now);
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      var list = Store.activeCoursesOfDay(nowWeekday(), now) || [];
+      var shown = afterClassShown[today] || {};
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        var endMin = Store.parseTime(c.end);
+        if (!endMin || nowMin < endMin) continue;
+        if (nowMin - endMin > 30) continue;
+        if (shown[c.id]) continue;
+        shown[c.id] = 1; afterClassShown[today] = shown; saveAfterClassShown();
+        showAfterClassRec(c);
+        break;
+      }
+    } catch (e) {}
+  }
+
   function renderSchedule() {
     var nowWd = nowWeekday();
     var curW = currentWeek();
@@ -637,6 +742,7 @@
       '<div class="week-strip">' + days + '</div>' +
       '<div class="section-head" style="margin-top:4px"><h3>周' + weekdayName(selectedDay) + '课程</h3><span class="link" data-action="open-add-course">' + icon('plus', 13) + '添加</span></div>' +
       (list || emptyState('calendar', '这一天没有课', '可能是该课程本周未开课，或点击右上角添加一门课程。')) +
+      lectureBlockHTML() +
       '<div class="import-box" style="margin-top:14px">' +
       '<h4>批量导入整周课表</h4>' +
       '<p>支持粘贴文本、导入 TXT / CSV / ICS 文件，或上传课表照片识别；导入前先预览新增、重复与冲突。</p>' +
@@ -3713,6 +3819,7 @@ var n = nextClass(now);
       }
     } catch (e) {}
     startStatusClock();
+    try { loadAfterClassShown(); checkAfterClass(); global.setInterval(checkAfterClass, 20000); } catch (e) {}
     var unlockOnce = function () {
       try { Alarm.unlock(); } catch (e) {}
       document.removeEventListener('pointerdown', unlockOnce);
