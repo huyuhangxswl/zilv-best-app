@@ -3201,6 +3201,22 @@ var n = nextClass(now);
         } else { fallbackCopy(); }
         break;
       }
+      case 'ack-perms': {
+        Store.setSetting('permsAcked', true);
+        closeSheet();
+        toast('已记录，开始使用吧');
+        break;
+      }
+      case 'ask-notify': {
+        Store.setSetting('permsAcked', true);
+        if ('Notification' in window && Notification.requestPermission) {
+          Notification.requestPermission().then(function (p) {
+            toast(p === 'granted' ? '通知已开启' : '通知未开启，可稍后在提醒页开启');
+          });
+        }
+        closeSheet();
+        break;
+      }
       case 'close-sheet': closeSheet(); break;
       case 'open-course': openCourseSheet(el.getAttribute('data-id')); break;
       case 'edit-course': closeSheet(); setTimeout(function () { openCourseForm(el.getAttribute('data-id')); }, 320); break;
@@ -3932,6 +3948,19 @@ var n = nextClass(now);
     global.setInterval(tick, 250);
   }
 
+  function openPermsSheet() {
+    openSheet('使用前请确认权限',
+      '<div class="perm-list">' +
+      '<div class="perm-item"><div class="perm-ico">🎤</div><div class="perm-body"><div class="perm-t">麦克风</div><div class="perm-d">课堂录音、语音输入笔记时使用</div></div></div>' +
+      '<div class="perm-item"><div class="perm-ico">📷</div><div class="perm-body"><div class="perm-t">相机 / 相册</div><div class="perm-d">拍照提问、拍摄作业、上传头像时使用</div></div></div>' +
+      '<div class="perm-item"><div class="perm-ico">🔔</div><div class="perm-body"><div class="perm-t">通知</div><div class="perm-d">课前 / 课后提醒（切到后台时）</div></div></div>' +
+      '<div class="perm-item"><div class="perm-ico">📋</div><div class="perm-body"><div class="perm-t">剪贴板</div><div class="perm-d">复制 B 站讲解链接时使用</div></div></div>' +
+      '</div>' +
+      '<div class="lecture-hint">这些权限只会在你实际用到对应功能时，才由系统弹出申请；你可以随时在手机系统设置里关闭。</div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:12px" data-action="ack-perms">我已知晓，开始使用</button>' +
+      '<button class="btn btn-quiet btn-block" style="margin-top:8px" data-action="ask-notify">现在去开启通知</button>');
+  }
+
   function init() {
     syncAppHeight();
     window.addEventListener('resize', syncAppHeight);
@@ -3969,6 +3998,7 @@ var n = nextClass(now);
     render(true);
     updateLive();
     setupAiFab();
+    if (!Store.settings().permsAcked) { try { openPermsSheet(); } catch (e) {} }
 
     document.addEventListener('click', function (e) {
       var studyBtn = e.target.closest('[data-study-tab]');
