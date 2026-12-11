@@ -578,29 +578,129 @@
     { keys: ['线性代数', '线代'], recs: [{ blogger: '宋浩老师', u: 1 }] },
     { keys: ['概率论', '数理统计'], recs: [{ blogger: '宋浩老师', u: 1 }] },
     { keys: ['数学分析'], recs: [{ blogger: '宋浩老师', u: 1 }] },
+    { keys: ['复变函数', '复分析'], recs: [{ blogger: '复变函数系统课', kw: '复变函数 系统课' }] },
+    { keys: ['实变函数'], recs: [{ blogger: '实变函数系统课', kw: '实变函数 系统课' }] },
+    { keys: ['常微分方程', '微分方程'], recs: [{ blogger: '微分方程系统课', kw: '常微分方程 系统课' }] },
+    { keys: ['偏微分方程'], recs: [{ blogger: '偏微分方程系统课', kw: '偏微分方程 系统课' }] },
+    { keys: ['数值分析', '计算方法'], recs: [{ blogger: '数值分析系统课', kw: '数值分析 系统课' }] },
+    { keys: ['离散数学'], recs: [{ blogger: '离散数学系统课', kw: '离散数学 系统课' }] },
+    { keys: ['运筹学'], recs: [{ blogger: '运筹学系统课', kw: '运筹学 系统课' }] },
+    { keys: ['拓扑学'], recs: [{ blogger: '拓扑学系统课', kw: '拓扑学 系统课' }] },
+    { keys: ['泛函分析'], recs: [{ blogger: '泛函分析系统课', kw: '泛函分析 系统课' }] },
     { keys: ['大学物理', '大物', '普通物理'], recs: [{ blogger: '大学物理系统课', kw: '大学物理 系统课' }] },
-    { keys: ['大学化学', '无机化学', '有机化学', '物理化学'], recs: [{ blogger: '大学化学系统课', kw: '大学化学 系统课' }] },
-    { keys: ['大学英语', '综合英语', '英语'], recs: [{ blogger: '大学英语系统课', kw: '大学英语 系统课' }] },
-    { keys: ['c语言', 'c 语言', '程序设计基础', '程序设计'], recs: [{ blogger: '翁恺', u: 1 }, { blogger: '比特教育', u: 1 }] },
+    { keys: ['理论力学'], recs: [{ blogger: '理论力学系统课', kw: '理论力学 系统课' }] },
+    { keys: ['电动力学'], recs: [{ blogger: '电动力学系统课', kw: '电动力学 系统课' }] },
+    { keys: ['量子力学'], recs: [{ blogger: '量子力学系统课', kw: '量子力学 系统课' }] },
+    { keys: ['统计物理', '热力学'], recs: [{ blogger: '热力学统计物理', kw: '热力学与统计物理 系统课' }] },
+    { keys: ['固体物理'], recs: [{ blogger: '固体物理系统课', kw: '固体物理 系统课' }] },
+    { keys: ['无机化学'], recs: [{ blogger: '无机化学系统课', kw: '无机化学 系统课' }] },
+    { keys: ['有机化学'], recs: [{ blogger: '有机化学系统课', kw: '有机化学 系统课' }] },
+    { keys: ['分析化学'], recs: [{ blogger: '分析化学系统课', kw: '分析化学 系统课' }] },
+    { keys: ['物理化学'], recs: [{ blogger: '物理化学系统课', kw: '物理化学 系统课' }] },
+    { keys: ['高分子'], recs: [{ blogger: '高分子系统课', kw: '高分子化学 系统课' }] },
+    { keys: ['生物化学'], recs: [{ blogger: '生物化学系统课', kw: '生物化学 系统课' }] },
+    { keys: ['细胞生物学'], recs: [{ blogger: '细胞生物学系统课', kw: '细胞生物学 系统课' }] },
+    { keys: ['遗传学'], recs: [{ blogger: '遗传学系统课', kw: '遗传学 系统课' }] },
+    { keys: ['微生物学'], recs: [{ blogger: '微生物学系统课', kw: '微生物学 系统课' }] },
+    { keys: ['分子生物学'], recs: [{ blogger: '分子生物学系统课', kw: '分子生物学 系统课' }] },
+    { keys: ['生理学'], recs: [{ blogger: '生理学系统课', kw: '生理学 系统课' }] },
+    { keys: ['生态学'], recs: [{ blogger: '生态学系统课', kw: '生态学 系统课' }] },
+    { keys: ['普通生物学', '生物学'], recs: [{ blogger: '普通生物学系统课', kw: '普通生物学 系统课' }] },
+    { keys: ['c语言', 'c 语言', '程序设计基础', '程序设计'], recs: [{ blogger: '翁恺', u: 1 }, { blogger: '小甲鱼', u: 1 }] },
     { keys: ['c++', 'c＋＋'], recs: [{ blogger: '黑马程序员', u: 1 }] },
     { keys: ['java'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '尚硅谷', u: 1 }] },
     { keys: ['python'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '小甲鱼', u: 1 }] },
     { keys: ['数据结构'], recs: [{ blogger: '王道', u: 1 }, { blogger: '郝斌', u: 1 }] },
+    { keys: ['算法'], recs: [{ blogger: '王道', u: 1 }, { blogger: '算法系统课', kw: '算法 数据结构 系统课' }] },
     { keys: ['计算机组成', '计组', '组成原理'], recs: [{ blogger: '王道', u: 1 }] },
     { keys: ['操作系统'], recs: [{ blogger: '王道', u: 1 }] },
     { keys: ['计算机网络', '计网'], recs: [{ blogger: '王道', u: 1 }, { blogger: '湖科大教书匠', u: 1 }] },
-    { keys: ['离散数学'], recs: [{ blogger: '离散数学系统课', kw: '离散数学 系统课' }] },
     { keys: ['数据库'], recs: [{ blogger: '尚硅谷', u: 1 }, { blogger: '黑马程序员', u: 1 }] },
-    { keys: ['前端', 'web', '网页', 'html'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '尚硅谷', u: 1 }] },
-    { keys: ['马克思主义', '马原', '毛概', '毛泽东思想', '思想道德', '史纲', '近现代史', '形势与政策', '大学政治'], recs: [{ blogger: '徐涛', u: 1 }, { blogger: '腿姐', u: 1 }] },
-    { keys: ['微观经济', '宏观经济学', '经济学', '西方经济'], recs: [{ blogger: '西方经济学系统课', kw: '西方经济学 系统课' }] },
+    { keys: ['编译原理'], recs: [{ blogger: '编译原理系统课', kw: '编译原理 系统课' }] },
+    { keys: ['软件工程'], recs: [{ blogger: '软件工程系统课', kw: '软件工程 系统课' }] },
+    { keys: ['人工智能'], recs: [{ blogger: '人工智能系统课', kw: '人工智能 系统课' }] },
+    { keys: ['机器学习'], recs: [{ blogger: '机器学习系统课', kw: '机器学习 系统课' }] },
+    { keys: ['深度学习'], recs: [{ blogger: '深度学习系统课', kw: '深度学习 系统课' }] },
+    { keys: ['网络安全', '信息安全'], recs: [{ blogger: '网络安全系统课', kw: '网络安全 系统课' }] },
+    { keys: ['前端', 'web', '网页', 'html', 'css', 'javascript'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '尚硅谷', u: 1 }] },
+    { keys: ['电路', '电工'], recs: [{ blogger: '电路系统课', kw: '电路 系统课' }] },
+    { keys: ['模拟电子', '模电'], recs: [{ blogger: '模拟电子技术', kw: '模拟电子技术 系统课' }] },
+    { keys: ['数字电子', '数电'], recs: [{ blogger: '数字电子技术', kw: '数字电子技术 系统课' }] },
+    { keys: ['信号与系统'], recs: [{ blogger: '信号与系统', kw: '信号与系统 系统课' }] },
+    { keys: ['数字信号处理', 'dsp'], recs: [{ blogger: '数字信号处理', kw: '数字信号处理 系统课' }] },
+    { keys: ['通信原理'], recs: [{ blogger: '通信原理', kw: '通信原理 系统课' }] },
+    { keys: ['电磁场'], recs: [{ blogger: '电磁场与电磁波', kw: '电磁场与电磁波 系统课' }] },
+    { keys: ['电机学', '电机'], recs: [{ blogger: '电机学系统课', kw: '电机学 系统课' }] },
+    { keys: ['电力系统'], recs: [{ blogger: '电力系统分析', kw: '电力系统分析 系统课' }] },
+    { keys: ['自动控制', '控制理论'], recs: [{ blogger: '自动控制原理', kw: '自动控制原理 系统课' }] },
+    { keys: ['单片机'], recs: [{ blogger: '单片机系统课', kw: '单片机 系统课' }] },
+    { keys: ['嵌入式'], recs: [{ blogger: '嵌入式系统课', kw: '嵌入式 系统课' }] },
+    { keys: ['工程制图', '机械制图'], recs: [{ blogger: '工程制图系统课', kw: '工程制图 系统课' }] },
+    { keys: ['机械原理'], recs: [{ blogger: '机械原理系统课', kw: '机械原理 系统课' }] },
+    { keys: ['机械设计'], recs: [{ blogger: '机械设计系统课', kw: '机械设计 系统课' }] },
+    { keys: ['材料力学'], recs: [{ blogger: '材料力学系统课', kw: '材料力学 系统课' }] },
+    { keys: ['流体力学'], recs: [{ blogger: '流体力学系统课', kw: '流体力学 系统课' }] },
+    { keys: ['液压'], recs: [{ blogger: '液压传动系统课', kw: '液压传动 系统课' }] },
+    { keys: ['机械制造'], recs: [{ blogger: '机械制造系统课', kw: '机械制造技术 系统课' }] },
+    { keys: ['结构力学'], recs: [{ blogger: '结构力学系统课', kw: '结构力学 系统课' }] },
+    { keys: ['土力学'], recs: [{ blogger: '土力学系统课', kw: '土力学 系统课' }] },
+    { keys: ['混凝土'], recs: [{ blogger: '混凝土结构', kw: '混凝土结构 系统课' }] },
+    { keys: ['钢结构'], recs: [{ blogger: '钢结构系统课', kw: '钢结构 系统课' }] },
+    { keys: ['建筑设计', '建筑史'], recs: [{ blogger: '建筑系统课', kw: '建筑设计 系统课' }] },
+    { keys: ['工程测量'], recs: [{ blogger: '工程测量系统课', kw: '工程测量 系统课' }] },
+    { keys: ['微观经济'], recs: [{ blogger: '微观经济学', kw: '微观经济学 系统课' }] },
+    { keys: ['宏观经济'], recs: [{ blogger: '宏观经济学', kw: '宏观经济学 系统课' }] },
+    { keys: ['会计学', '会计'], recs: [{ blogger: '会计学系统课', kw: '会计学 系统课' }] },
+    { keys: ['财务管理'], recs: [{ blogger: '财务管理', kw: '财务管理 系统课' }] },
     { keys: ['管理学'], recs: [{ blogger: '管理学系统课', kw: '管理学 系统课' }] },
-    { keys: ['电路', '电工'], recs: [{ blogger: '电路系统课', kw: '电路 大学 教程' }] },
-    { keys: ['模拟电子', '模电'], recs: [{ blogger: '模拟电子系统课', kw: '模拟电子技术 教程' }] },
-    { keys: ['数字电子', '数电'], recs: [{ blogger: '数字电子系统课', kw: '数字电子技术 教程' }] },
-    { keys: ['材料力学', '理论力学', '工程力学'], recs: [{ blogger: '材料力学系统课', kw: '材料力学 教程' }] },
-    { keys: ['工程制图', '机械制图'], recs: [{ blogger: '工程制图系统课', kw: '工程制图 教程' }] },
-    { keys: ['运筹学'], recs: [{ blogger: '运筹学系统课', kw: '运筹学 教程' }] }
+    { keys: ['市场营销'], recs: [{ blogger: '市场营销', kw: '市场营销 系统课' }] },
+    { keys: ['金融学', '货币银行'], recs: [{ blogger: '金融学系统课', kw: '金融学 系统课' }] },
+    { keys: ['统计学'], recs: [{ blogger: '统计学系统课', kw: '统计学 系统课' }] },
+    { keys: ['计量经济'], recs: [{ blogger: '计量经济学', kw: '计量经济学 系统课' }] },
+    { keys: ['国际贸易'], recs: [{ blogger: '国际贸易', kw: '国际贸易 系统课' }] },
+    { keys: ['审计学'], recs: [{ blogger: '审计学系统课', kw: '审计学 系统课' }] },
+    { keys: ['税法'], recs: [{ blogger: '税法系统课', kw: '税法 系统课' }] },
+    { keys: ['民法'], recs: [{ blogger: '民法系统课', kw: '民法 系统课' }] },
+    { keys: ['刑法'], recs: [{ blogger: '刑法系统课', kw: '刑法 系统课' }] },
+    { keys: ['宪法'], recs: [{ blogger: '宪法学系统课', kw: '宪法学 系统课' }] },
+    { keys: ['法理学'], recs: [{ blogger: '法理学系统课', kw: '法理学 系统课' }] },
+    { keys: ['行政法'], recs: [{ blogger: '行政法系统课', kw: '行政法 系统课' }] },
+    { keys: ['诉讼法'], recs: [{ blogger: '诉讼法系统课', kw: '民事诉讼法 系统课' }] },
+    { keys: ['国际法'], recs: [{ blogger: '国际法系统课', kw: '国际法 系统课' }] },
+    { keys: ['知识产权'], recs: [{ blogger: '知识产权法', kw: '知识产权法 系统课' }] },
+    { keys: ['解剖学', '系统解剖'], recs: [{ blogger: '系统解剖学', kw: '系统解剖学 系统课' }] },
+    { keys: ['病理学'], recs: [{ blogger: '病理学系统课', kw: '病理学 系统课' }] },
+    { keys: ['药理学'], recs: [{ blogger: '药理学系统课', kw: '药理学 系统课' }] },
+    { keys: ['诊断学'], recs: [{ blogger: '诊断学系统课', kw: '诊断学 系统课' }] },
+    { keys: ['内科学'], recs: [{ blogger: '内科学系统课', kw: '内科学 系统课' }] },
+    { keys: ['外科学'], recs: [{ blogger: '外科学系统课', kw: '外科学 系统课' }] },
+    { keys: ['组织胚胎', '组胚'], recs: [{ blogger: '组织胚胎学', kw: '组织胚胎学 系统课' }] },
+    { keys: ['免疫学'], recs: [{ blogger: '免疫学系统课', kw: '免疫学 系统课' }] },
+    { keys: ['大学语文'], recs: [{ blogger: '大学语文', kw: '大学语文 系统课' }] },
+    { keys: ['心理学'], recs: [{ blogger: '心理学系统课', kw: '心理学 系统课' }] },
+    { keys: ['社会学'], recs: [{ blogger: '社会学系统课', kw: '社会学 系统课' }] },
+    { keys: ['教育学'], recs: [{ blogger: '教育学系统课', kw: '教育学 系统课' }] },
+    { keys: ['哲学'], recs: [{ blogger: '哲学系统课', kw: '哲学 系统课' }] },
+    { keys: ['逻辑学'], recs: [{ blogger: '逻辑学系统课', kw: '逻辑学 系统课' }] },
+    { keys: ['伦理学'], recs: [{ blogger: '伦理学系统课', kw: '伦理学 系统课' }] },
+    { keys: ['美学'], recs: [{ blogger: '美学系统课', kw: '美学 系统课' }] },
+    { keys: ['新闻', '传播'], recs: [{ blogger: '新闻传播系统课', kw: '新闻传播学 系统课' }] },
+    { keys: ['历史'], recs: [{ blogger: '历史系统课', kw: '中国近现代史 系统课' }] },
+    { keys: ['马克思主义', '马原', '毛概', '毛泽东思想', '思想道德', '史纲', '近现代史', '形势与政策', '大学政治', '政治'], recs: [{ blogger: '徐涛', u: 1 }, { blogger: '腿姐', u: 1 }] },
+    { keys: ['军事理论'], recs: [{ blogger: '军事理论', kw: '军事理论 系统课' }] },
+    { keys: ['职业规划', '创新创业'], recs: [{ blogger: '职业规划', kw: '大学生职业规划 系统课' }] },
+    { keys: ['素描', '色彩'], recs: [{ blogger: '素描基础', kw: '素描基础 教程' }] },
+    { keys: ['平面构成', '设计基础'], recs: [{ blogger: '设计基础', kw: '设计基础 平面构成' }] },
+    { keys: ['音乐'], recs: [{ blogger: '音乐鉴赏', kw: '音乐鉴赏 系统课' }] },
+    { keys: ['美术史'], recs: [{ blogger: '中外美术史', kw: '中外美术史 系统课' }] },
+    { keys: ['摄影'], recs: [{ blogger: '摄影教程', kw: '摄影 教程' }] },
+    { keys: ['影视'], recs: [{ blogger: '影视鉴赏', kw: '影视鉴赏 系统课' }] },
+    { keys: ['日语'], recs: [{ blogger: '日语入门', kw: '日语 入门 系统课' }] },
+    { keys: ['法语'], recs: [{ blogger: '法语入门', kw: '法语 入门 系统课' }] },
+    { keys: ['大学英语', '专业英语', '综合英语', '英语'], recs: [{ blogger: '大学英语系统课', kw: '大学英语 系统课' }] },
+    { keys: ['体育', '运动解剖'], recs: [{ blogger: '大学体育', kw: '大学体育 教程' }] },
+    { keys: ['大学化学', '无机化学', '有机化学', '分析化学', '物理化学', '化学'], recs: [{ blogger: '大学化学系统课', kw: '大学化学 系统课' }] },
+    { keys: ['数据结构'], recs: [{ blogger: '数据结构系统课', kw: '数据结构 系统课' }] }
   ];
 
   function lectureRecsFor(courseName) {
@@ -631,13 +731,16 @@
       seen[name] = 1;
       var rs = lectureRecsFor(name);
       var links = rs.map(function (r) {
-        return '<a class="lecture-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.blogger) + '</a>';
+        return '<a class="lecture-link" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.blogger) + '</a>' +
+          '<button class="lecture-copy" data-action="copy-link" data-url="' + esc(r.url) + '">复制</button>';
       }).join('');
       rows.push('<div class="lecture-row"><div class="lecture-name">' + esc(name) + '</div><div class="lecture-links">' + links + '</div></div>');
     });
     if (!rows.length) return '';
-    return '<div class="section-head"><h3>课程讲解博主</h3><span class="muted-text">课后随时去看</span></div>' +
-      '<div class="lecture-list">' + rows.join('') + '</div>';
+    return '<div class="section-head lecture-toggle" data-action="toggle-lecture"><h3>课程讲解博主</h3>' +
+      '<span class="muted-text" id="lectureToggleTip">' + rows.length + ' 门课 · 点击展开</span></div>' +
+      '<div id="lecturePanel" class="lecture-list" style="display:none">' + rows.join('') +
+      '<div class="lecture-hint">点链接去 B 站找博主；手机 App 若点击无反应，可点「复制」把链接粘贴到浏览器打开。</div></div>';
   }
 
   var afterClassShown = {};
@@ -651,11 +754,13 @@
   function showAfterClassRec(c) {
     var rs = lectureRecsFor(c.name);
     var links = rs.map(function (r) {
-      return '<a class="btn btn-secondary btn-block" style="margin-top:8px" href="' + esc(r.url) + '" target="_blank" rel="noopener">去看 · ' + esc(r.blogger) + '</a>';
+      return '<div class="after-link-row"><a class="btn btn-secondary" style="flex:1" href="' + esc(r.url) + '" target="_blank" rel="noopener">去看 · ' + esc(r.blogger) + '</a>' +
+        '<button class="after-copy" data-action="copy-link" data-url="' + esc(r.url) + '">复制</button></div>';
     }).join('');
     openSheet('下课啦 · 去看讲解',
       '<div class="after-hero"><div class="kicker">AFTER CLASS</div><h3>' + esc(c.name) + '</h3>' +
       '<p>这节课刚下课，去 B 站跟着博主再巩固一下：</p></div>' + links +
+      '<div class="lecture-hint">手机 App 若点击无反应，可点「复制」后粘贴到浏览器打开。</div>' +
       '<button class="btn btn-quiet btn-block" style="margin-top:12px" data-action="close-sheet">知道了</button>');
   }
 
@@ -3066,6 +3171,33 @@ var n = nextClass(now);
       case 'ai-review': aiNoteHelp(el.getAttribute('data-course-id')); break;
       case 'ai-regenerate': if (lastAI) openAIResult(lastAI.title, lastAI.system, lastAI.user, lastAI.opts); break;
       case 'open-import-data': openImportDataSheet(); break;
+      case 'toggle-lecture': {
+        var lp = document.getElementById('lecturePanel');
+        if (lp) {
+          var openingL = lp.style.display === 'none' || !lp.style.display;
+          lp.style.display = openingL ? 'block' : 'none';
+          var tipL = document.getElementById('lectureToggleTip');
+          if (tipL) {
+            var cntL = lp.querySelectorAll('.lecture-row').length;
+            tipL.textContent = cntL + ' 门课 · ' + (openingL ? '点击收起' : '点击展开');
+          }
+        }
+        break;
+      }
+      case 'copy-link': {
+        var curl = el.getAttribute('data-url') || '';
+        var doCopy = function () { toast('链接已复制，可粘贴到浏览器打开'); };
+        var fallbackCopy = function () {
+          try {
+            var ta = document.createElement('textarea'); ta.value = curl; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); doCopy();
+          } catch (e) { toast('复制失败，请长按链接手动复制'); }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(curl).then(doCopy).catch(fallbackCopy);
+        } else { fallbackCopy(); }
+        break;
+      }
       case 'close-sheet': closeSheet(); break;
       case 'open-course': openCourseSheet(el.getAttribute('data-id')); break;
       case 'edit-course': closeSheet(); setTimeout(function () { openCourseForm(el.getAttribute('data-id')); }, 320); break;
