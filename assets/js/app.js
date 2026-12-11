@@ -574,32 +574,32 @@
   }
 
   var LECTURE_MAP = [
-    { keys: ['高等数学', '高数', '微积分'], recs: [{ blogger: '宋浩老师', kw: '宋浩 高等数学' }, { blogger: '框框老师', kw: '框框 高等数学' }] },
-    { keys: ['线性代数', '线代'], recs: [{ blogger: '宋浩老师', kw: '宋浩 线性代数' }, { blogger: '李永乐', kw: '李永乐 线性代数' }] },
-    { keys: ['概率论', '数理统计'], recs: [{ blogger: '宋浩老师', kw: '宋浩 概率论与数理统计' }] },
-    { keys: ['数学分析'], recs: [{ blogger: '宋浩老师', kw: '宋浩 数学分析' }] },
-    { keys: ['大学物理', '大物', '普通物理'], recs: [{ blogger: '大学物理系统课', kw: '大学物理 系统课' }, { blogger: '李永乐老师', kw: '李永乐 大学物理' }] },
+    { keys: ['高等数学', '高数', '微积分'], recs: [{ blogger: '宋浩老师', u: 1 }, { blogger: '框框老师', u: 1 }] },
+    { keys: ['线性代数', '线代'], recs: [{ blogger: '宋浩老师', u: 1 }] },
+    { keys: ['概率论', '数理统计'], recs: [{ blogger: '宋浩老师', u: 1 }] },
+    { keys: ['数学分析'], recs: [{ blogger: '宋浩老师', u: 1 }] },
+    { keys: ['大学物理', '大物', '普通物理'], recs: [{ blogger: '大学物理系统课', kw: '大学物理 系统课' }] },
     { keys: ['大学化学', '无机化学', '有机化学', '物理化学'], recs: [{ blogger: '大学化学系统课', kw: '大学化学 系统课' }] },
-    { keys: ['大学英语', '综合英语', '英语'], recs: [{ blogger: '田静', kw: '田静 英语语法' }, { blogger: '刘晓艳', kw: '刘晓艳 英语' }] },
-    { keys: ['c语言', 'c 语言', '程序设计基础', '程序设计'], recs: [{ blogger: '翁恺', kw: '翁恺 C语言' }, { blogger: '比特教育', kw: '比特 C语言' }] },
-    { keys: ['c++', 'c＋＋'], recs: [{ blogger: '黑马程序员', kw: '黑马 C++' }] },
-    { keys: ['java'], recs: [{ blogger: '黑马程序员', kw: '黑马 Java' }, { blogger: '尚硅谷', kw: '尚硅谷 Java' }] },
-    { keys: ['python'], recs: [{ blogger: '黑马程序员', kw: '黑马 Python' }, { blogger: '小甲鱼', kw: '小甲鱼 Python' }] },
-    { keys: ['数据结构'], recs: [{ blogger: '王道', kw: '王道 数据结构' }, { blogger: '郝斌', kw: '郝斌 数据结构' }, { blogger: '王卓', kw: '王卓 数据结构' }] },
-    { keys: ['计算机组成', '计组', '组成原理'], recs: [{ blogger: '王道', kw: '王道 计算机组成原理' }] },
-    { keys: ['操作系统'], recs: [{ blogger: '王道', kw: '王道 操作系统' }] },
-    { keys: ['计算机网络', '计网'], recs: [{ blogger: '王道', kw: '王道 计算机网络' }, { blogger: '湖科大教书匠', kw: '湖科大教书匠 计算机网络' }] },
-    { keys: ['离散数学'], recs: [{ blogger: '刘超', kw: '刘超 离散数学' }, { blogger: '屈婉玲', kw: '屈婉玲 离散数学' }] },
-    { keys: ['数据库'], recs: [{ blogger: '尚硅谷', kw: '尚硅谷 MySQL' }, { blogger: '黑马程序员', kw: '黑马 MySQL' }] },
-    { keys: ['前端', 'web', '网页', 'html'], recs: [{ blogger: '黑马程序员', kw: '黑马 前端' }, { blogger: '尚硅谷', kw: '尚硅谷 前端' }] },
-    { keys: ['马克思主义', '马原', '毛概', '毛泽东思想', '思想道德', '史纲', '近现代史', '形势与政策', '大学政治'], recs: [{ blogger: '徐涛', kw: '徐涛 考研政治' }, { blogger: '腿姐', kw: '腿姐 政治' }] },
-    { keys: ['微观经济', '宏观经济学', '经济学', '西方经济'], recs: [{ blogger: '经济学系统课', kw: '西方经济学 系统课' }] },
+    { keys: ['大学英语', '综合英语', '英语'], recs: [{ blogger: '大学英语系统课', kw: '大学英语 系统课' }] },
+    { keys: ['c语言', 'c 语言', '程序设计基础', '程序设计'], recs: [{ blogger: '翁恺', u: 1 }, { blogger: '比特教育', u: 1 }] },
+    { keys: ['c++', 'c＋＋'], recs: [{ blogger: '黑马程序员', u: 1 }] },
+    { keys: ['java'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '尚硅谷', u: 1 }] },
+    { keys: ['python'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '小甲鱼', u: 1 }] },
+    { keys: ['数据结构'], recs: [{ blogger: '王道', u: 1 }, { blogger: '郝斌', u: 1 }] },
+    { keys: ['计算机组成', '计组', '组成原理'], recs: [{ blogger: '王道', u: 1 }] },
+    { keys: ['操作系统'], recs: [{ blogger: '王道', u: 1 }] },
+    { keys: ['计算机网络', '计网'], recs: [{ blogger: '王道', u: 1 }, { blogger: '湖科大教书匠', u: 1 }] },
+    { keys: ['离散数学'], recs: [{ blogger: '离散数学系统课', kw: '离散数学 系统课' }] },
+    { keys: ['数据库'], recs: [{ blogger: '尚硅谷', u: 1 }, { blogger: '黑马程序员', u: 1 }] },
+    { keys: ['前端', 'web', '网页', 'html'], recs: [{ blogger: '黑马程序员', u: 1 }, { blogger: '尚硅谷', u: 1 }] },
+    { keys: ['马克思主义', '马原', '毛概', '毛泽东思想', '思想道德', '史纲', '近现代史', '形势与政策', '大学政治'], recs: [{ blogger: '徐涛', u: 1 }, { blogger: '腿姐', u: 1 }] },
+    { keys: ['微观经济', '宏观经济学', '经济学', '西方经济'], recs: [{ blogger: '西方经济学系统课', kw: '西方经济学 系统课' }] },
     { keys: ['管理学'], recs: [{ blogger: '管理学系统课', kw: '管理学 系统课' }] },
     { keys: ['电路', '电工'], recs: [{ blogger: '电路系统课', kw: '电路 大学 教程' }] },
-    { keys: ['模拟电子', '模电'], recs: [{ blogger: '模电系统课', kw: '模拟电子技术 教程' }] },
-    { keys: ['数字电子', '数电'], recs: [{ blogger: '数电系统课', kw: '数字电子技术 教程' }] },
-    { keys: ['材料力学', '理论力学', '工程力学'], recs: [{ blogger: '力学系统课', kw: '材料力学 教程' }] },
-    { keys: ['工程制图', '机械制图'], recs: [{ blogger: '工程制图', kw: '工程制图 教程' }] },
+    { keys: ['模拟电子', '模电'], recs: [{ blogger: '模拟电子系统课', kw: '模拟电子技术 教程' }] },
+    { keys: ['数字电子', '数电'], recs: [{ blogger: '数字电子系统课', kw: '数字电子技术 教程' }] },
+    { keys: ['材料力学', '理论力学', '工程力学'], recs: [{ blogger: '材料力学系统课', kw: '材料力学 教程' }] },
+    { keys: ['工程制图', '机械制图'], recs: [{ blogger: '工程制图系统课', kw: '工程制图 教程' }] },
     { keys: ['运筹学'], recs: [{ blogger: '运筹学系统课', kw: '运筹学 教程' }] }
   ];
 
@@ -615,7 +615,10 @@
     }
     if (!recs || !recs.length) recs = [{ blogger: 'B站搜索「' + courseName + '」', kw: courseName + ' 大学 教程' }];
     return recs.map(function (r) {
-      return { blogger: r.blogger, url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(r.kw) };
+      var url;
+      if (r.u) url = 'https://search.bilibili.com/upuser?keyword=' + encodeURIComponent(r.blogger);
+      else url = 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(r.kw || (r.blogger + ' ' + courseName));
+      return { blogger: r.blogger, url: url };
     });
   }
 
