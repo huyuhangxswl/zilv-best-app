@@ -1223,3 +1223,15 @@ button { cursor: pointer; border: none; background: none; }
   flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--accent-soft);
   color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-size: 12px;
 }
+
+.lecture-list { display: flex; flex-direction: column; gap: 8px; }
+.lecture-row { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.lecture-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.lecture-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.lecture-link { font-size: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(24,24,20,0.05); color: var(--ink-2); text-decoration: none; }
+.lecture-link:active { background: var(--accent); color: #fff; }
+[data-theme="dark"] .lecture-link { background: rgba(255,255,255,0.08); }
+.after-hero { padding: 2px 0 6px; }
+.after-hero .kicker { font-size: 10px; letter-spacing: .14em; color: var(--ink-3); }
+.after-hero h3 { margin: 4px 0 6px; font-size: 18px; }
+.after-hero p { font-size: 12.5px; color: var(--ink-3); margin: 0 0 6px; line-height: 1.6; }
