@@ -3202,12 +3202,14 @@ var n = nextClass(now);
         break;
       }
       case 'ack-perms': {
+        try { localStorage.setItem('zl_perms_ok', '1'); } catch (e) {}
         Store.setSetting('permsAcked', true);
         closeSheet();
-        toast('已记录，开始使用吧');
+        toast('已记录，以后不会再弹出，祝使用愉快');
         break;
       }
       case 'ask-notify': {
+        try { localStorage.setItem('zl_perms_ok', '1'); } catch (e) {}
         Store.setSetting('permsAcked', true);
         if ('Notification' in window && Notification.requestPermission) {
           Notification.requestPermission().then(function (p) {
@@ -3948,6 +3950,11 @@ var n = nextClass(now);
     global.setInterval(tick, 250);
   }
 
+  function permsAlreadyAcked() {
+    try { if (localStorage.getItem('zl_perms_ok') === '1') return true; } catch (e) {}
+    return !!(Store.settings && Store.settings().permsAcked);
+  }
+
   function openPermsSheet() {
     openSheet('使用前请确认权限',
       '<div class="perm-list">' +
@@ -3998,7 +4005,7 @@ var n = nextClass(now);
     render(true);
     updateLive();
     setupAiFab();
-    if (!Store.settings().permsAcked) { try { openPermsSheet(); } catch (e) {} }
+    if (!permsAlreadyAcked()) { try { openPermsSheet(); } catch (e) {} }
 
     document.addEventListener('click', function (e) {
       var studyBtn = e.target.closest('[data-study-tab]');
