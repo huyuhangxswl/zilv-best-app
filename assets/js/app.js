@@ -270,8 +270,8 @@
     var m = map[tab] || map.today;
     document.getElementById('topEyebrow').textContent = m[0];
     if (tab === 'today') {
-      var metaToday = '月' + (nowDate().getMonth() + 1) + '日 · 周' + weekdayName(nowWeekday()) +
-        ' · <span id="topClock">' + Alarm.timeStr(nowDate()) + '</span> · 第' + w + '周';
+      var metaToday = '第' + w + '周 · 周' + weekdayName(nowWeekday()) +
+        ' · <span id="topClock">' + Alarm.timeStr(nowDate()) + '</span>';
       document.getElementById('topTitle').innerHTML = esc(m[1]) + '<small>' + metaToday + '</small>';
     } else {
       document.getElementById('topTitle').innerHTML = esc(m[1]) + '<small>' + esc(m[2]) + '</small>';
