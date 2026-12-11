@@ -1,4 +1,4 @@
-var CACHE = 'zhishi-v1.12.0';
+var CACHE = 'zhishi-v1.12.1';
 var ASSETS = [
   './index.html',
   './manifest.json',
