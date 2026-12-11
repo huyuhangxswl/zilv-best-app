@@ -737,9 +737,13 @@
       rows.push('<div class="lecture-row"><div class="lecture-name">' + esc(name) + '</div><div class="lecture-links">' + links + '</div></div>');
     });
     if (!rows.length) return '';
+    var rowsH = rows.map(function (r, i) {
+      return i < 2 ? r : r.replace('class="lecture-row"', 'class="lecture-row lecture-extra" style="display:none"');
+    });
+    var more = rows.length > 2 ? '<button class="lecture-more-btn" data-action="toggle-lecture" id="lectureMoreBtn">展开全部 ' + rows.length + ' 门</button>' : '';
     return '<div class="section-head lecture-toggle" data-action="toggle-lecture"><h3>课程讲解博主</h3>' +
-      '<span class="muted-text" id="lectureToggleTip">' + rows.length + ' 门课 · 点击展开</span></div>' +
-      '<div id="lecturePanel" class="lecture-list" style="display:none">' + rows.join('') +
+      '<span class="muted-text" id="lectureToggleTip">共 ' + rows.length + ' 门' + (rows.length > 2 ? ' · 点击展开' : '') + '</span></div>' +
+      '<div id="lecturePanel" class="lecture-list">' + rowsH.join('') + more +
       '<div class="lecture-hint">点链接去 B 站找博主；手机 App 若点击无反应，可点「复制」把链接粘贴到浏览器打开。</div></div>';
   }
 
@@ -3172,16 +3176,15 @@ var n = nextClass(now);
       case 'ai-regenerate': if (lastAI) openAIResult(lastAI.title, lastAI.system, lastAI.user, lastAI.opts); break;
       case 'open-import-data': openImportDataSheet(); break;
       case 'toggle-lecture': {
-        var lp = document.getElementById('lecturePanel');
-        if (lp) {
-          var openingL = lp.style.display === 'none' || !lp.style.display;
-          lp.style.display = openingL ? 'block' : 'none';
-          var tipL = document.getElementById('lectureToggleTip');
-          if (tipL) {
-            var cntL = lp.querySelectorAll('.lecture-row').length;
-            tipL.textContent = cntL + ' 门课 · ' + (openingL ? '点击收起' : '点击展开');
-          }
-        }
+        var extrasL = document.querySelectorAll('.lecture-extra');
+        if (!extrasL.length) break;
+        var openingL = extrasL[0].style.display === 'none';
+        for (var ei = 0; ei < extrasL.length; ei++) extrasL[ei].style.display = openingL ? 'block' : 'none';
+        var btnL = document.getElementById('lectureMoreBtn');
+        var totalL = document.querySelectorAll('.lecture-row').length;
+        if (btnL) btnL.textContent = openingL ? '收起' : ('展开全部 ' + totalL + ' 门');
+        var tipL = document.getElementById('lectureToggleTip');
+        if (tipL) tipL.textContent = '共 ' + totalL + ' 门' + (openingL ? ' · 已展开' : ' · 点击展开');
         break;
       }
       case 'copy-link': {
